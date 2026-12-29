@@ -1,0 +1,13 @@
+{% load display %}
+<a class="panel match" href="{% url 'game' sport game.pk %}">
+  <div class="line micro"><span>{{ game.start_time|date:"D, M j · H:i" }}</span><span>{{ game.get_status_display }} ↗</span></div>
+  {% with forecast=game.live.0 %}
+    <div class="line team"><span><small>Away</small> {{ game.away_team }}</span>
+      {% if game.status == 'final' %}<b>{{ game.away_score|default_if_none:"—" }}</b>{% elif forecast %}<b>{{ forecast.away_probability|pct }}</b>{% endif %}</div>
+    <div class="line team"><span><small>Home</small> {{ game.home_team }}</span>
+      {% if game.status == 'final' %}<b>{{ game.home_score|default_if_none:"—" }}</b>{% elif forecast %}<b>{{ forecast.home_probability|pct }}</b>{% endif %}</div>
+    {% if forecast %}{% include "bar.html" %}
+      <div class="micro">Model · {{ game.away_team.abbreviation }} {{ forecast.away_probability|pct }} / {{ game.home_team.abbreviation }} {{ forecast.home_probability|pct }}</div>
+    {% else %}<div class="micro muted">Prediction unavailable</div>{% endif %}
+  {% endwith %}
+</a>

@@ -230,3 +230,4 @@ data
 bazel-*
 
 tmp
+/staticfiles/

@@ -1,11 +1,14 @@
 services:
   web:
+    command: python src/manage.py runserver 0.0.0.0:8000
+    environment:
+      DJANGO_PRODUCTION: "false"
+      DJANGO_DEBUG: "true"
     ports:
-      - "8001:8000"
-
+      - "127.0.0.1:8001:8000"
     volumes:
-      - ./data/models:/app/data/model
-  
+      - ./src:/app/src
+      - ./data:/app/data
   db:
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"

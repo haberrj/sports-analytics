@@ -686,7 +686,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "django", specifier = ">=5.2,<6.0" },
-    { name = "gunicorn", specifier = ">=23,<27" },
+    { name = "gunicorn", specifier = ">=26,<27" },
     { name = "nflreadpy", specifier = ">=0.1.5" },
     { name = "numpy", specifier = ">=2.0" },
     { name = "optuna", specifier = ">=4.9.0" },

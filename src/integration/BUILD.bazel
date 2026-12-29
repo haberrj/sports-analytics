@@ -1,0 +1,17 @@
+load("//:pytest.bzl", "pytest_test")
+
+pytest_test(
+    name = "test_workflows",
+    srcs = glob(["test_*.py"]),
+    imports = [".."],
+    deps = [
+        "//src/betting/services",
+        "//src/betting/management/commands",
+        "//src/ingestion/management/commands",
+        "//src/predictions/management/commands",
+        "//src/predictions/pipeline",
+        "//src/portal",
+        "@pip//django",
+        "@pip//pytest",
+    ],
+)

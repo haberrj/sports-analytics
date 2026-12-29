@@ -1,58 +1,56 @@
 services:
   web:
     image: ${WEB_IMAGE:-sports-analytics:local}
-    
-    build:
-      context: .
-      dockerfile: Dockerfile
-
-    command: uv run python src/manage.py runserver 0.0.0.0:8000
-
-    volumes:
-      - ./src:/app/src
-
-    env_file:
-      - .env
-
+    build: .
+    environment:
+      DJANGO_PRODUCTION: "true"
+      DJANGO_DEBUG: "false"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      ODDSPAPI_TOKEN: ${ODDSPAPI_TOKEN:-}
+      ODDS_FRESH_MINUTES: ${ODDS_FRESH_MINUTES:-60}
+      NFL_MODEL: ${NFL_MODEL:-forest}
+      NHL_MODEL: ${NHL_MODEL:-logistic}
+      MLB_MODEL: ${MLB_MODEL:-logistic}
     depends_on:
       db:
         condition: service_healthy
-
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/', timeout=4).read()"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
     restart: unless-stopped
 
   db:
     image: postgres:17
-
-    env_file:
-      - .env
-
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
-
     restart: unless-stopped
 
   cloudflared:
     image: cloudflare/cloudflared:latest
-
-    profiles:
-      - production
-
-    command:
-      - tunnel
-      - --no-autoupdate
-      - run
-      - --token
-      - ${CLOUDFLARE_TUNNEL_TOKEN}
-
+    profiles: [production]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
     depends_on:
-      - web
-
+      web:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

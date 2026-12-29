@@ -176,7 +176,22 @@ def generate(sport, days=7):
                     model=name,
                     version=VERSION,
                     home_probability=p,
-                    context={"terms": contributions(model, row.features), "training_games": len(train)},
+                    context={
+                        "terms": contributions(model, row.features),
+                        "training_games": len(train),
+                        "form": [
+                            {
+                                "side": side,
+                                "scored": row.features.get(
+                                    side + "_scored", row.features.get(side + "_points_for_per_game")
+                                ),
+                                "allowed": row.features.get(
+                                    side + "_allowed", row.features.get(side + "_points_allowed_per_game")
+                                ),
+                            }
+                            for side in ("away", "home")
+                        ],
+                    },
                 )
             )
     with transaction.atomic():

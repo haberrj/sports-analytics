@@ -10,7 +10,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--sport", choices=["NFL", "MLB", "NHL"], default="NFL")
-        parser.add_argument("--sport-id", type=int, help="Provider sport ID, required for MLB/NHL")
+        parser.add_argument("--sport-id", type=int, help="Override the default OddsPapi sport ID")
         parser.add_argument(
             "--tournament-id",
             type=int,

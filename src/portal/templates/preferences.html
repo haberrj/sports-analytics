@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Preferences{% endblock %}
+{% block content %}
+<section class="panel narrow"><h1>Preferences</h1>
+  <p>Change how prices appear and which sportsbook you see first.</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn primary">Save preferences</button></form>
+</section>
+{% endblock %}

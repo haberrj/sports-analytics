@@ -1,0 +1,12 @@
+{% load display %}
+<section class="panel">
+  <div class="numbers">
+    <div><small>Games</small>{{ metrics.games }}</div><div><small>Accuracy</small>{{ metrics.accuracy|pct }}</div>
+    <div><small>Log loss</small>{{ metrics.log_loss|floatformat:4 }}</div><div><small>Brier</small>{{ metrics.brier|floatformat:4 }}</div>
+  </div>
+  <details><summary>Calibration · mean absolute gap {{ metrics.ece|pct }}</summary>
+    <table class="table"><thead><tr><th>Model</th><th>Observed</th><th>Games</th></tr></thead>
+      <tbody>{% for bin in metrics.bins %}<tr><td>{{ bin.mean_predicted_probability|pct }}</td><td>{{ bin.observed_frequency|pct }}</td><td>{{ bin.count }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </details>
+</section>

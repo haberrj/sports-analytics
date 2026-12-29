@@ -1,0 +1,16 @@
+load("@rules_python//python:defs.bzl", "py_library")
+
+py_library(
+    name = "portal",
+    srcs = glob(["*.py", "templatetags/*.py"]),
+    data = glob(["templates/**/*.html", "static/*"]),
+    imports = [".."],
+    visibility = ["//src:__subpackages__"],
+    deps = [
+        "//src/betting",
+        "//src/games",
+        "//src/predictions",
+        "//src/predictions/pipeline:metrics",
+        "@pip//django",
+    ],
+)

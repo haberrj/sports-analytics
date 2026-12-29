@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from functools import cached_property
 
 from django.utils.text import slugify
 
@@ -53,15 +54,20 @@ class TeamMappingService:
             mappings_unmatched=unmatched,
         )
 
-    def _find_team(self, external_name: str) -> Team | None:
-        normalized_external = self._normalize(external_name)
-
+    @cached_property
+    def teams(self):
         teams = Team.objects.all()
         if self.sport:
             teams = teams.filter(season_memberships__season__league__abbreviation=self.sport).distinct()
+        return list(teams)
+
+    def _find_team(self, external_name: str) -> Team | None:
+        normalized_external = self._normalize(external_name)
+        if not normalized_external:
+            return None
         matches = [
             team
-            for team in teams
+            for team in self.teams
             if normalized_external
             in {
                 self._normalize(team.name),

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load display %}
+{% block title %}My bets{% endblock %}
+{% block content %}
+<h1>My bets</h1>
+<p>Results use final scores. Ties and cancellations are void. ROI divides profit by stakes on wins and losses only, before fees.</p>
+<div class="pair">
+{% for s in summaries %}
+  <section class="panel"><h2>{{ s.label }} · {{ s.settled }} settled</h2>
+    <div class="numbers"><div><small>Total stake</small>{{ s.total|floatformat:2 }}</div>
+      <div><small>Profit</small>{{ s.profit|signed }}</div><div><small>ROI</small>{{ s.roi|pct }}</div></div>
+  </section>
+{% endfor %}
+</div>
+<h2>All records</h2>
+{% for bet in records %}
+  {% with f=bet.snapshot.sportsbook_fixture %}
+    <article class="panel">
+      <div class="line"><a href="{% url 'game' f.game.season.league.abbreviation f.game.pk %}">{{ f.game }}</a><b>{{ bet.result|capfirst }}</b></div>
+      <small>{{ bet.recorded_at|date:"M j, Y H:i" }} · {{ bet.get_mode_display }} · {{ f.sportsbook_region }}</small>
+      <p>{{ bet.snapshot.get_market_type_display }} · {% if bet.snapshot.side == 'home' %}{{ f.game.home_team }}{% else %}{{ f.game.away_team }}{% endif %} to win</p>
+      <div class="numbers"><div><small>Price</small>{{ bet.price|odds:prefs.odds_format }}</div>
+        <div><small>Stake</small>{{ bet.stake }}</div><div><small>Payout</small>{{ bet.payout|default_if_none:"—" }}</div>
+        <div><small>Profit</small>{{ bet.profit|signed }}</div></div>
+    </article>
+  {% endwith %}
+{% empty %}<p class="empty">No tracked bets yet. <a href="{% url 'home' %}">Browse games</a> to record one from a current market.</p>{% endfor %}
+{% endblock %}

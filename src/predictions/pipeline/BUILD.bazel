@@ -2,11 +2,12 @@ load("@rules_python//python:defs.bzl", "py_library")
 
 py_library(
     name = "pipeline",
-    srcs = glob(["*.py"]),
+    srcs = ["__init__.py", "dataset.py", "engine.py"],
     imports = ["../.."],
     visibility = ["//src:__subpackages__"],
     deps = [
         "//src/games",
+        ":metrics",
         "//src/predictions",
         "//src/predictions/nfl:dataset",
         "//src/predictions/nfl:preprocessing",
@@ -16,4 +17,12 @@ py_library(
         "//src/stats",
         "@pip//django",
     ],
+)
+
+py_library(
+    name = "metrics",
+    srcs = ["metrics.py"],
+    imports = ["../.."],
+    visibility = ["//src:__subpackages__"],
+    deps = ["//src/predictions"],
 )

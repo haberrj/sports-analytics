@@ -11,6 +11,7 @@ class MarketDefinition:
 
 class MarketCatalog:
     NFL_SPORT_ID = 14
+    SPORT_IDS = {"MLB": 13, "NFL": NFL_SPORT_ID, "NHL": 15}
 
     SUPPORTED_MARKETS = {
         "Winner (incl. overtime)",
@@ -31,7 +32,7 @@ class MarketCatalog:
 
             allowed = {
                 "NFL": cls.SUPPORTED_MARKETS,
-                "MLB": {"Winner (incl. extra innings)", "Moneyline (incl. extra innings)", "Winner"},
+                "MLB": {"Winner (incl. extra innings)", "Moneyline (incl. extra innings)"},
                 "NHL": {
                     "Winner (incl. overtime and penalties)",
                     "Winner (incl. overtime and shootout)",
@@ -41,8 +42,11 @@ class MarketCatalog:
             }[sport]
             if market["marketName"] not in allowed:
                 continue
-            if market["marketType"] == "moneyline" and {r["outcomeName"] for r in market["outcomes"]} != {"1", "2"}:
-                continue
+            if market["marketType"] == "moneyline":
+                if market.get("period", "result") != "result" or market.get("playerProp"):
+                    continue
+                if len(market["outcomes"]) != 2 or {r["outcomeName"] for r in market["outcomes"]} != {"1", "2"}:
+                    continue
 
             definition = MarketDefinition(
                 market_id=market["marketId"],

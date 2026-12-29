@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load display %}
+{% block title %}{{ game }}{% endblock %}
+{% block content %}
+<a href="{% url 'games' sport %}">← {{ sport }} games</a>
+<h1>{{ game }}</h1>
+<p>{{ game.start_time|date:"l, F j, Y · H:i"|default:"Time to be confirmed" }} · {{ game.get_status_display }}
+  {% if game.status == 'final' %} · {{ game.away_score|default_if_none:"—" }} – {{ game.home_score|default_if_none:"—" }}{% endif %}
+  {% if game.neutral_site %} · Neutral site{% endif %}</p>
+<section class="panel">
+  <h2>Estimated win probability</h2>
+  {% if forecast %}
+    <div class="line big"><span><small>Away · {{ game.away_team.abbreviation }}</small>{{ forecast.away_probability|pct }}</span>
+      <span class="text-end"><small>Home · {{ game.home_team.abbreviation }}</small>{{ forecast.home_probability|pct }}</span></div>
+    {% include "bar.html" %}
+    <p class="micro">{{ forecast.model|capfirst }} · {{ forecast.version }} · Generated {{ forecast.generated_at|date:"M j, Y H:i" }} · Data cutoff {{ forecast.training_cutoff|date:"M j, Y H:i" }}</p>
+    {% if forecast.context.form %}
+      <table class="table">
+        <thead><tr><th>Per game</th><th>Scored</th><th>Allowed</th></tr></thead>
+        <tbody>{% for team in forecast.context.form %}
+          <tr><th>{{ team.side|capfirst }}</th><td>{{ team.scored|floatformat:2|default:"—" }}</td><td>{{ team.allowed|floatformat:2|default:"—" }}</td></tr>
+        {% endfor %}</tbody>
+      </table>
+    {% endif %}
+    <details><summary>What shaped this forecast?</summary>
+      {% if forecast.context.terms %}
+        <p>{% if forecast.model == 'logistic' %}Signed contributions to home win log odds relative to the training average.
+           {% else %}Change in home win probability in percentage points compared with replacing this input with its training median.{% endif %}
+           Positive values favour the home team. These are associations, not causes.</p>
+        {% for term in forecast.context.terms %}
+          <div class="line"><span>{{ term.feature|capfirst }} · {{ term.value }}</span>
+            <b>{% if forecast.model == 'logistic' %}{{ term.log_odds|signed }}{% else %}{{ term.delta|signed }} pp{% endif %}</b></div>
+        {% endfor %}
+      {% else %}<p>Individual feature effects are unavailable for this forecast.</p>{% endif %}
+    </details>
+  {% else %}<p class="empty">Prediction unavailable. This matchup has no saved pregame estimate.</p>{% endif %}
+</section>
+<h2>Moneyline comparison</h2>
+<p>Implied probability is 1 ÷ decimal odds, including the bookmaker margin. The gap is model minus implied in percentage points. A positive gap does not guarantee a profit.</p>
+{% if failed %}<p role="status" class="notice">An odds feed failed to refresh. Check the timestamps on saved prices.</p>{% endif %}
+{% for offer in offers %}
+  {% ifchanged offer.side %}<h3>{{ offer.team }} · {{ offer.side|capfirst }}</h3>{% endifchanged %}
+  <article class="panel offer">
+    <div class="line"><strong>{{ offer.region }} {% if offer.preferred %}★{% endif %}</strong>
+      {% if offer.best %}<span class="tag">Best price</span>{% elif not offer.current %}<span class="muted">Historical · unavailable</span>{% endif %}</div>
+    <div class="numbers">
+      <div><small>Price</small>{{ offer.quote.decimal_odds|odds:prefs.odds_format }}</div>
+      <div><small>Model</small>{{ offer.model|pct }}</div>
+      <div><small>Implied</small>{{ offer.implied|pct }}</div>
+      <div><small>Gap (pp)</small>{{ offer.gap|signed }}</div>
+    </div>
+    <div class="actions">
+      <details><summary>Price history · {{ offer.history|length }}</summary>
+        {% for snapshot in offer.history %}
+          <div class="line micro"><span>{{ snapshot.source_changed_at|date:"M j, Y H:i:s" }} {% if forloop.first %}· Open{% endif %}{% if forloop.last %} · Latest{% endif %}</span><b>{{ snapshot.decimal_odds|odds:prefs.odds_format }}</b></div>
+        {% endfor %}
+      </details>
+      {% if offer.current %}
+        {% if offer.url %}<a target="_blank" rel="noopener noreferrer nofollow" href="{{ offer.url }}">External sportsbook ↗</a>{% endif %}
+        <a class="btn primary" href="{% url 'track' offer.quote.pk %}">Record bet</a>
+      {% endif %}
+    </div>
+    <small>Price changed {{ offer.quote.source_changed_at|date:"M j, Y H:i" }}</small>
+  </article>
+{% empty %}<p class="empty">No moneyline prices available for this matchup.</p>{% endfor %}
+{% endblock %}

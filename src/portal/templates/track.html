@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load display %}
+{% block title %}Record bet{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Record bet</h1>
+  <a href="{% url 'game' sport game.pk %}">{{ game }}</a>
+  <h2>{{ offer.team }} to win</h2>
+  <p>{{ offer.region }} · Moneyline · {{ offer.quote.decimal_odds|odds:prefs.odds_format }}</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}
+    <p>For your personal records only. Use the same stake currency throughout your history.</p>
+    <button class="btn primary">Save record</button>
+  </form>
+</section>
+{% endblock %}

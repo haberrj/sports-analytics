@@ -20,9 +20,7 @@ class OddsIngestionService:
         sport: str = "NFL",
         sport_id: int | None = None,
     ) -> OddsImportResult:
-        if sport != "NFL" and sport_id is None:
-            raise ValueError("Supply the provider sport ID for non-NFL markets")
-        sport_id = sport_id or MarketCatalog.NFL_SPORT_ID
+        sport_id = sport_id or MarketCatalog.SPORT_IDS[sport]
         market_payload = self.client.get_markets()
         market_catalog = MarketCatalog.from_api(market_payload, sport=sport, sport_id=sport_id)
 

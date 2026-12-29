@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ sport }} games{% endblock %}
+{% block content %}
+<div class="heading"><h1>{{ sport }} games</h1><a href="{% url 'performance' sport %}">Model results →</a></div>
+<h2>Upcoming &amp; in progress</h2>
+<div class="cards">
+  {% for game in upcoming %}{% include "match.html" %}
+  {% empty %}<p class="empty">No upcoming {{ sport }} games on the schedule yet.</p>{% endfor %}
+</div>
+{% if upcoming.has_other_pages %}
+<nav aria-label="Schedule pages">
+  {% if upcoming.has_previous %}<a href="?page={{ upcoming.previous_page_number }}">← Earlier</a>{% endif %}
+  <span>Page {{ upcoming.number }} of {{ upcoming.paginator.num_pages }}</span>
+  {% if upcoming.has_next %}<a href="?page={{ upcoming.next_page_number }}">Later →</a>{% endif %}
+</nav>
+{% endif %}
+<h2>Recent results</h2>
+<div class="cards">
+  {% for game in recent %}{% include "match.html" %}
+  {% empty %}<p class="empty">No final scores yet.</p>{% endfor %}
+</div>
+{% endblock %}

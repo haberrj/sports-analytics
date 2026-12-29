@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "betting",
+    "portal",
     "fantasy",
     "games",
     "players",
@@ -70,6 +71,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "portal.views.navigation",
             ],
         },
     },
@@ -137,3 +139,29 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 PRODUCTION_MODELS = {
     sport: os.getenv(f"{sport}_MODEL", "forest" if sport == "NFL" else "logistic") for sport in ("NFL", "MLB", "NHL")
 }
+
+LOGIN_REDIRECT_URL = LOGOUT_REDIRECT_URL = "home"
+ODDS_FRESH_MINUTES = int(os.getenv("ODDS_FRESH_MINUTES", "60"))
+STATIC_ROOT = BASE_DIR.parent / "staticfiles"
+
+if os.getenv("DJANGO_PRODUCTION") == "true":
+    from django.core.exceptions import ImproperlyConfigured
+
+    ALLOWED_HOSTS = [host.strip() for host in os.environ["ALLOWED_HOSTS"].split(",") if host.strip()]
+    if DEBUG or not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS or len(SECRET_KEY) < 50:
+        raise ImproperlyConfigured("Production requires explicit hosts, a strong secret key and DEBUG off.")
+    ALLOWED_HOSTS.append("localhost")
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SECURE_REDIRECT_EXEMPT = [r"^health/$"]
+    SECURE_HSTS_SECONDS = 3600
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "handlers": {"stderr": {"class": "logging.StreamHandler"}},
+        "loggers": {
+            name: {"handlers": ["stderr"], "level": "WARNING", "propagate": False} for name in ("django", "portal")
+        },
+    }

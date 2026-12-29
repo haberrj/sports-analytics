@@ -11,5 +11,5 @@ py_library(
     ],
     imports = [".."],
     visibility = ["//src:__subpackages__"],
-    deps = ["@pip//django"],
+    deps = ["@pip//django", "//src/portal"],
 )

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load display %}
+{% block title %}{{ sport }} performance{% endblock %}
+{% block content %}
+<h1>{{ sport }} model performance</h1>
+<p>Lower log loss and Brier scores indicate better probability estimates. Calibration compares average forecasts with observed home wins.</p>
+<h2>Live forecasts</h2>
+<p>Last saved estimate before each completed game across all models. Ties excluded.</p>
+{% if metrics %}{% include "metrics.html" %}
+{% else %}<p class="empty">No settled pregame predictions yet.</p>{% endif %}
+<h2>Latest historical backtest</h2>
+{% if run %}
+  <p>Run #{{ run.pk }} · {{ run.configuration.version }} · {{ run.configuration.start|slice:":10" }} to {{ run.configuration.end|slice:":10" }} · {{ run.report.periods|length }} periods</p>
+  {% for name, result in run.report.overall.items %}
+    <h3>{{ name|capfirst }} {% if name == run.report.selected %}<span class="tag">Lowest loss in run</span>{% endif %}</h3>
+    {% include "metrics.html" with metrics=result %}
+  {% endfor %}
+{% else %}<p class="empty">No saved backtest for this league.</p>{% endif %}
+{% endblock %}

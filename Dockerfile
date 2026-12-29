@@ -1,18 +1,17 @@
 FROM python:3.12-slim
 
 WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_NO_SYNC=1 PATH="/app/.venv/bin:$PATH"
 
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
-
-RUN pip install --no-cache-dir uv
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir uv \
+    && useradd --create-home app && mkdir -p /app/data && chown app /app/data
 
 COPY pyproject.toml uv.lock ./
-
-RUN uv sync --frozen
-
+RUN uv sync --frozen --no-dev
 COPY src ./src
+RUN DJANGO_SECRET_KEY=build-only python src/manage.py collectstatic --noinput
 
+USER app
 EXPOSE 8000
-
-CMD ["uv", "run", "python", "src/manage.py", "runserver", "0.0.0.0:8000"]
+CMD ["gunicorn", "--no-control-socket", "--chdir", "src", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--access-logfile", "-", "--error-logfile", "-"]
