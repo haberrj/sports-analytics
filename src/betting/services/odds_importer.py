@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from decimal import Decimal
 
+from django.db import transaction
+from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from betting.models import ExternalGameMapping, OddsSnapshot, SportsbookFixture, SportsbookRegion
@@ -30,11 +32,20 @@ class OddsImporter:
         "under": OddsSnapshot.Side.UNDER,
     }
 
-    def __init__(self, *, market_catalog: MarketCatalog, sportsbook_region: SportsbookRegion, bookmaker: str) -> None:
+    def __init__(
+        self,
+        *,
+        market_catalog: MarketCatalog,
+        sportsbook_region: SportsbookRegion,
+        bookmaker: str,
+        sport: str | None = None,
+    ) -> None:
+        self.sport = sport
         self.market_catalog: MarketCatalog = market_catalog
         self.sportsbook_region: SportsbookRegion = sportsbook_region
         self.bookmaker: str = bookmaker
 
+    @transaction.atomic
     def import_payload(self, payload: list[dict]) -> OddsImportResult:
         matched = 0
         unmatched = 0
@@ -51,17 +62,21 @@ class OddsImporter:
                 .first()
             )
 
-            if mapping is None:
+            if mapping is None or (self.sport and mapping.game.season.league.abbreviation != self.sport):
                 unmatched += 1
                 continue
 
             matched += 1
             bookmaker_payload = fixture_payload.get("bookmakerOdds", {}).get(self.bookmaker)
 
-            if not bookmaker_payload:
-                continue
-
-            if not bookmaker_payload.get("bookmakerIsActive", True) or bookmaker_payload.get("suspended", False):
+            if (
+                not bookmaker_payload
+                or not bookmaker_payload.get("bookmakerIsActive", True)
+                or bookmaker_payload.get("suspended", False)
+            ):
+                SportsbookFixture.objects.filter(game=mapping.game, sportsbook_region=self.sportsbook_region).update(
+                    active_snapshots=[], checked_at=timezone.now()
+                )
                 continue
 
             sportsbook_fixture, _ = SportsbookFixture.objects.update_or_create(
@@ -73,6 +88,7 @@ class OddsImporter:
                 },
             )
 
+            active = []
             for market_id, market_payload in bookmaker_payload.get("markets", {}).items():
                 if not market_payload.get("marketActive", True):
                     continue
@@ -82,15 +98,20 @@ class OddsImporter:
                 market_type = self.MARKET_TYPES.get(definition.market_type)
                 if market_type is None:
                     continue
-                market_created, market_existing = self._import_market(
+                market_created, market_existing, snapshot_ids = self._import_market(
                     sportsbook_fixture=sportsbook_fixture,
                     definition=definition,
                     market_payload=market_payload,
                     market_type=market_type,
                 )
 
+                active.extend(snapshot_ids)
                 created += market_created
                 existing += market_existing
+
+            sportsbook_fixture.active_snapshots = active
+            sportsbook_fixture.checked_at = timezone.now()
+            sportsbook_fixture.save(update_fields=["active_snapshots", "checked_at"])
 
         return OddsImportResult(
             fixtures_seen=len(payload),
@@ -107,7 +128,8 @@ class OddsImporter:
         definition: MarketDefinition,
         market_payload: dict,
         market_type: str,
-    ) -> tuple[int, int]:
+    ) -> tuple[int, int, list[int]]:
+        active = []
         created = 0
         existing = 0
 
@@ -141,7 +163,7 @@ class OddsImporter:
 
             external_outcome_id = str(player_payload.get("bookmakerOutcomeId", outcome_id))
 
-            _, was_created = OddsSnapshot.objects.get_or_create(
+            snapshot, was_created = OddsSnapshot.objects.get_or_create(
                 sportsbook_fixture=sportsbook_fixture,
                 external_market_id=external_market_id,
                 external_outcome_id=external_outcome_id,
@@ -156,12 +178,13 @@ class OddsImporter:
                 },
             )
 
+            active.append(snapshot.pk)
             if was_created:
                 created += 1
             else:
                 existing += 1
 
-        return created, existing
+        return created, existing, active
 
     @staticmethod
     def _line_for_outcome(*, definition: MarketDefinition, market_type: str, side: str) -> Decimal | None:

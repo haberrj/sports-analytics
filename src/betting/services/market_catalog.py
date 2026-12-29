@@ -22,14 +22,26 @@ class MarketCatalog:
         self.definitions: dict[int, MarketDefinition] = definitions
 
     @classmethod
-    def from_api(cls, payload: list[dict]) -> "MarketCatalog":
+    def from_api(cls, payload: list[dict], *, sport_id: int = NFL_SPORT_ID, sport: str = "NFL") -> "MarketCatalog":
         definitions = {}
 
         for market in payload:
-            if market["sportId"] != cls.NFL_SPORT_ID:
+            if market["sportId"] != sport_id:
                 continue
 
-            if market["marketName"] not in cls.SUPPORTED_MARKETS:
+            allowed = {
+                "NFL": cls.SUPPORTED_MARKETS,
+                "MLB": {"Winner (incl. extra innings)", "Moneyline (incl. extra innings)", "Winner"},
+                "NHL": {
+                    "Winner (incl. overtime and penalties)",
+                    "Winner (incl. overtime and shootout)",
+                    "Winner (incl. overtime)",
+                    "Winner (incl. overtime & penalties)",
+                },
+            }[sport]
+            if market["marketName"] not in allowed:
+                continue
+            if market["marketType"] == "moneyline" and {r["outcomeName"] for r in market["outcomes"]} != {"1", "2"}:
                 continue
 
             definition = MarketDefinition(

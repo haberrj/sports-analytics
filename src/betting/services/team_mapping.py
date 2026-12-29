@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from django.utils.text import slugify
+
 from betting.models import ExternalTeamMapping
 from teams.models import Team
 
@@ -13,6 +15,9 @@ class TeamMappingResult:
 
 
 class TeamMappingService:
+    def __init__(self, sport=None):
+        self.sport = sport
+
     def map_participants(
         self,
         participants: dict,
@@ -51,9 +56,12 @@ class TeamMappingService:
     def _find_team(self, external_name: str) -> Team | None:
         normalized_external = self._normalize(external_name)
 
+        teams = Team.objects.all()
+        if self.sport:
+            teams = teams.filter(season_memberships__season__league__abbreviation=self.sport).distinct()
         matches = [
             team
-            for team in Team.objects.all()
+            for team in teams
             if normalized_external
             in {
                 self._normalize(team.name),
@@ -70,4 +78,4 @@ class TeamMappingService:
 
     @staticmethod
     def _normalize(value: str) -> str:
-        return "".join(character.lower() for character in value if character.isalnum())
+        return "".join(character.lower() for character in slugify(value) if character.isalnum())

@@ -17,9 +17,14 @@ class OddsIngestionService:
         bookmaker: str,
         sportsbook_slug: str,
         country_code: str,
+        sport: str = "NFL",
+        sport_id: int | None = None,
     ) -> OddsImportResult:
+        if sport != "NFL" and sport_id is None:
+            raise ValueError("Supply the provider sport ID for non-NFL markets")
+        sport_id = sport_id or MarketCatalog.NFL_SPORT_ID
         market_payload = self.client.get_markets()
-        market_catalog = MarketCatalog.from_api(market_payload)
+        market_catalog = MarketCatalog.from_api(market_payload, sport=sport, sport_id=sport_id)
 
         sportsbook, _ = Sportsbook.objects.get_or_create(
             slug=sportsbook_slug,
@@ -34,10 +39,10 @@ class OddsIngestionService:
         )
 
         participants = self.client.get_participants(
-            sport_id=MarketCatalog.NFL_SPORT_ID,
+            sport_id=sport_id,
         )
 
-        TeamMappingService().map_participants(participants)
+        TeamMappingService(sport).map_participants(participants)
 
         odds_payload = self.client.get_odds_by_tournament(
             tournament_id=tournament_id,
@@ -50,6 +55,7 @@ class OddsIngestionService:
             market_catalog=market_catalog,
             sportsbook_region=sportsbook_region,
             bookmaker=bookmaker,
+            sport=sport,
         )
 
         return importer.import_payload(odds_payload)
