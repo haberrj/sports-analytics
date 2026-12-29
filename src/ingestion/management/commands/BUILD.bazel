@@ -4,11 +4,13 @@ py_library(
     name = "commands",
     srcs = [
         "__init__.py",
+        "ingest_schedule.py",
         "ingest_nfl.py",
     ],
     imports = ["../../.."],
     visibility = ["//src:__subpackages__"],
     deps = [
+        "@pip//requests",
         "//src/ingestion",
         "//src/ingestion/nfl",
         "@pip//django",

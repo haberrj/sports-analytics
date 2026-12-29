@@ -4,6 +4,7 @@ py_library(
     name = "ingestion",
     srcs = [
         "__init__.py",
+        "schedules.py",
         "admin.py",
         "apps.py",
         "models.py",
@@ -16,6 +17,7 @@ py_library(
     imports = [".."],
     visibility = ["//src:__subpackages__"],
     deps = [
+        "@pip//requests",
         "//src/games",
         "//src/teams",
         "@pip//django",

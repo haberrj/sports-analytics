@@ -13,6 +13,16 @@ py_binary(
     srcs = ["manage.py"],
     visibility = ["//src:__subpackages__"],
     deps = [
+        "//src/teams/migrations",  # keep
+        "//src/games/migrations",  # keep
+        "//src/players/migrations",  # keep
+        "//src/stats/migrations",  # keep
+        "//src/predictions/migrations",  # keep
+        "//src/ingestion/migrations",  # keep
+        "//src/betting/migrations",  # keep
+        "//src/ingestion/management/commands",
+        "//src/predictions/management/commands",
+        "//src/betting/management/commands",
         "//src/betting",  # keep
         "//src/config",  # keep
         "//src/fantasy",  # keep

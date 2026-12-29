@@ -133,3 +133,7 @@ STATIC_URL = "static/"
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+PRODUCTION_MODELS = {
+    sport: os.getenv(f"{sport}_MODEL", "forest" if sport == "NFL" else "logistic") for sport in ("NFL", "MLB", "NHL")
+}

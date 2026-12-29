@@ -12,6 +12,7 @@ class NFLDerivedStatsService:
             team=team,
             game__season=week.season,
             game__week__number__lte=week.number,
+            game__status="final",
         )
 
     @staticmethod
@@ -43,6 +44,7 @@ class NFLDerivedStatsService:
         return NFLTeamGameStats.objects.filter(
             game__season=week.season,
             game__week__number__lte=week.number,
+            game__status="final",
         )
 
     @staticmethod

@@ -51,7 +51,7 @@ class NFLTrainingDataService(TrainingDataService[NFLTeamProfile, Game, Team]):
         if row is None:
             return None
 
-        if game.home_score is None or game.away_score is None:
+        if game.status != Game.Status.FINAL or game.home_score is None or game.away_score is None:
             return None
 
         row.update(
@@ -74,7 +74,11 @@ class NFLTrainingDataService(TrainingDataService[NFLTeamProfile, Game, Team]):
                 return pickle.load(file)
 
         games = Game.objects.filter(
-            season__league__abbreviation="NFL", home_score__isnull=False, away_score__isnull=False
+            season__league__abbreviation="NFL",
+            status=Game.Status.FINAL,
+            week__isnull=False,
+            home_score__isnull=False,
+            away_score__isnull=False,
         )
 
         if season is not None:
@@ -99,10 +103,16 @@ class NFLTrainingDataService(TrainingDataService[NFLTeamProfile, Game, Team]):
 
     @staticmethod
     def build_feature_row(game: Game) -> dict | None:
+        if not game.week_id:
+            return None
         home_profile = NFLTrainingDataService.get_profile_before_game(team=game.home_team, game=game)
 
         away_profile = NFLTrainingDataService.get_profile_before_game(team=game.away_team, game=game)
 
+        return NFLTrainingDataService.from_profiles(game, home_profile, away_profile)
+
+    @staticmethod
+    def from_profiles(game, home_profile, away_profile):
         if home_profile is None or away_profile is None:
             return None
 

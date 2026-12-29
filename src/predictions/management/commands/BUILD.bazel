@@ -4,6 +4,7 @@ py_library(
     name = "commands",
     srcs = [
         "__init__.py",
+        "forecast.py",
         "compare_nfl_models.py",
         "optimize_nfl_models.py",
         "train_nfl_models.py",
@@ -11,6 +12,7 @@ py_library(
     imports = ["../../.."],
     visibility = ["//src:__subpackages__"],
     deps = [
+        "//src/predictions/pipeline",
         "//src/predictions/nfl:evaluation",
         "//src/predictions/nfl/models:logistic",
         "//src/predictions/nfl/models:parameter_config",

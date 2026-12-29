@@ -50,6 +50,10 @@ class Game(models.Model):
     home_team = models.ForeignKey(Team, on_delete=models.PROTECT, related_name="home_games")
     away_team = models.ForeignKey(Team, on_delete=models.PROTECT, related_name="away_games")
     start_time = models.DateTimeField(null=True, blank=True)
+    venue_code = models.CharField(max_length=150, blank=True)
+    result_after = models.DateTimeField(
+        null=True, blank=True, help_text="For resumed games, embargo results through this time."
+    )
     home_score = models.PositiveSmallIntegerField(null=True, blank=True)
     away_score = models.PositiveSmallIntegerField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.SCHEDULED)

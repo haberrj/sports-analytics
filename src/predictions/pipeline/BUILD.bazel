@@ -1,0 +1,19 @@
+load("@rules_python//python:defs.bzl", "py_library")
+
+py_library(
+    name = "pipeline",
+    srcs = glob(["*.py"]),
+    imports = ["../.."],
+    visibility = ["//src:__subpackages__"],
+    deps = [
+        "//src/games",
+        "//src/predictions",
+        "//src/predictions/nfl:dataset",
+        "//src/predictions/nfl:preprocessing",
+        "//src/predictions/nfl/models:logistic",
+        "//src/predictions/nfl/models:random_forest",
+        "//src/predictions/nfl/models:xgboost",
+        "//src/stats",
+        "@pip//django",
+    ],
+)
