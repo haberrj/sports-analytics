@@ -1,4 +1,6 @@
-# Open issue coverage
+# First refactor issue coverage
+
+See [the website and platform follow-up](platform-tickets.md) for issues 86–123.
 
 This maps the 61 open issues on 30 December 2026 to the work on `refactor/open-tickets`. The branch leaves issue state unchanged. Review [the run instructions](../README.md) and [the integration tests](../src/integration/test_workflows.py) alongside this list.
 
