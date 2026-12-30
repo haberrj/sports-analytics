@@ -227,7 +227,7 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_AGE = 604800
 PASSWORD_RESET_TIMEOUT = 3600
-SECURE_REFERRER_POLICY = "no-referrer"
+SECURE_REFERRER_POLICY = "same-origin"
 MIDDLEWARE.insert(1, "portal.guard.Boundary")
 MIDDLEWARE.insert(
     MIDDLEWARE.index("django.contrib.auth.middleware.AuthenticationMiddleware") + 1, "portal.guard.Identity"

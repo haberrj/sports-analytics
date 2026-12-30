@@ -1,45 +1,149 @@
+x-runtime: &runtime
+  image: ${WEB_IMAGE:-sports-analytics:local}
+  build: .
+  volumes:
+    - trust:/tls/trust:ro
+
+x-settings: &settings
+  DJANGO_PRODUCTION: "true"
+  DJANGO_DEBUG: "false"
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY}
+  ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+  POSTGRES_HOST: db
+  POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
+  POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+  ACCOUNT_DB_HOST: accounts
+  ACCOUNT_DB_NAME: ${ACCOUNT_DB_NAME:-accounts}
+  ACCOUNT_DB_USER: ${ACCOUNT_DB_USER:-members}
+  ACCOUNT_DB_PASSWORD: ${ACCOUNT_DB_PASSWORD:?Set ACCOUNT_DB_PASSWORD}
+  PGSSLMODE: verify-full
+  PGSSLROOTCERT: /tls/trust/servers.crt
+  DATA_KEYS: ${DATA_KEYS:?Set DATA_KEYS}
+  ENVIRONMENT: ${ENVIRONMENT:-production}
+  PUBLIC_URL: ${PUBLIC_URL:-https://localhost}
+  LEGAL_READY: ${LEGAL_READY:-false}
+  APPROVED_REGIONS: ${APPROVED_REGIONS:-}
+  FEATURES: ${FEATURES:-}
+  OPERATOR: ${OPERATOR:-}
+  SUBSCRIPTION_PLANS: ${SUBSCRIPTION_PLANS:-}
+  CONTEXT_AD: ${CONTEXT_AD:-}
+  TEAM_LOGOS: ${TEAM_LOGOS:-}
+  APPROVED_LINK_HOSTS: ${APPROVED_LINK_HOSTS:-}
+  ODDS_FRESH_MINUTES: ${ODDS_FRESH_MINUTES:-60}
+  NFL_MODEL: ${NFL_MODEL:-forest}
+  MLB_MODEL: ${MLB_MODEL:-logistic}
+  NHL_MODEL: ${NHL_MODEL:-logistic}
+  ENABLED_LEAGUES: ${ENABLED_LEAGUES:-NFL,MLB,NHL}
+  SPORTS_FEEDS: ${SPORTS_FEEDS:-[]}
+  CONTEXT_PROVIDER: ${CONTEXT_PROVIDER:-}
+  BOOKMAKERS: ${BOOKMAKERS:-[]}
+  TOURNAMENTS: ${TOURNAMENTS:-}
+  SCHEDULE_MINUTES: ${SCHEDULE_MINUTES:-60}
+  ODDS_MINUTES: ${ODDS_MINUTES:-30}
+  BACKFILL_YEARS: ${BACKFILL_YEARS:-2}
+  ODDS_DAILY_LIMIT: ${ODDS_DAILY_LIMIT:-0}
+  ODDS_REQUEST_SECONDS: ${ODDS_REQUEST_SECONDS:-2}
+
+x-server: &server
+  image: postgres:17
+  command: [postgres, -c, ssl=on, -c, ssl_cert_file=/cert/server.crt, -c, ssl_key_file=/cert/server.key]
+  configs:
+    - source: create_role
+      target: /docker-entrypoint-initdb.d/10-role.sh
+      mode: 0444
+  depends_on:
+    certificates:
+      condition: service_completed_successfully
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    interval: 5s
+    timeout: 5s
+    retries: 20
+  restart: unless-stopped
+
 services:
-  web:
-    image: ${WEB_IMAGE:-sports-analytics:local}
-    build: .
+  certificates:
+    <<: *runtime
+    user: "0:0"
+    command: python scripts/database_tls.py
+    network_mode: none
+    volumes:
+      - trust:/tls/trust
+      - sports_cert:/tls/db
+      - accounts_cert:/tls/accounts
+
+  db:
+    <<: *server
     environment:
-      DJANGO_PRODUCTION: "true"
-      DJANGO_DEBUG: "false"
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY}
-      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
-      POSTGRES_HOST: db
-      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
-      ODDSPAPI_TOKEN: ${ODDSPAPI_TOKEN:-}
-      ODDS_FRESH_MINUTES: ${ODDS_FRESH_MINUTES:-60}
-      NFL_MODEL: ${NFL_MODEL:-forest}
-      NHL_MODEL: ${NHL_MODEL:-logistic}
-      MLB_MODEL: ${MLB_MODEL:-logistic}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: bootstrap
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD}
+      APP_ROLE: ${POSTGRES_USER}
+      APP_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - sports_cert:/cert:ro
+
+  accounts:
+    <<: *server
+    environment:
+      POSTGRES_DB: ${ACCOUNT_DB_NAME:-accounts}
+      POSTGRES_USER: bootstrap
+      POSTGRES_PASSWORD: ${ACCOUNT_ADMIN_PASSWORD:?Set ACCOUNT_ADMIN_PASSWORD}
+      APP_ROLE: ${ACCOUNT_DB_USER:-members}
+      APP_PASSWORD: ${ACCOUNT_DB_PASSWORD}
+    volumes:
+      - account_data:/var/lib/postgresql/data
+      - accounts_cert:/cert:ro
+
+  migrate:
+    <<: *runtime
+    command: ["sh", "-ec", "python src/manage.py migrate --noinput --database=accounts && python src/manage.py migrate --noinput"]
+    environment: *settings
     depends_on:
       db:
         condition: service_healthy
+      accounts:
+        condition: service_healthy
+
+  web:
+    <<: *runtime
+    environment:
+      <<: *settings
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_LIVE: ${STRIPE_LIVE:-false}
+      PAYMENT_APPROVED: ${PAYMENT_APPROVED:-false}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/', timeout=4).read()"]
-      interval: 30s
-      timeout: 5s
-      start_period: 20s
-      retries: 3
+      interval: 20s
+      timeout: 6s
+      start_period: 30s
+      retries: 5
     restart: unless-stopped
 
-  db:
-    image: postgres:17
+  worker:
+    <<: *runtime
+    command: python src/manage.py worker
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
+      <<: *settings
+      ODDSPAPI_TOKEN: ${ODDSPAPI_TOKEN:-}
+      ALERT_WEBHOOK: ${ALERT_WEBHOOK:-}
+      NEWS_TOKEN: ${NEWS_TOKEN:-}
+      X_TOKEN: ${X_TOKEN:-}
+      CONTEXT_TOKEN: ${CONTEXT_TOKEN:-}
+      EMAIL_HOST: ${EMAIL_HOST:-localhost}
+      EMAIL_PORT: ${EMAIL_PORT:-587}
+      EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-noreply@example.invalid}
+    depends_on:
+      web:
+        condition: service_healthy
     restart: unless-stopped
 
   cloudflared:
@@ -53,5 +157,12 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+configs:
+  create_role:
+    file: ./scripts/role.sh
 volumes:
   postgres_data:
+  account_data:
+  trust:
+  sports_cert:
+  accounts_cert:

@@ -1,16 +1,32 @@
+x-local: &local
+  DJANGO_PRODUCTION: "false"
+  ENVIRONMENT: development
+  PUBLIC_URL: http://localhost:8001
+  APPROVED_REGIONS: ${APPROVED_REGIONS:-CA,DE}
+  EMAIL_BACKEND: django.core.mail.backends.locmem.EmailBackend
+
 services:
   web:
     build:
       target: development
+    image: sports-analytics:development
     command: python src/manage.py runserver 0.0.0.0:8000
     environment:
-      DJANGO_PRODUCTION: "false"
+      <<: *local
       DJANGO_DEBUG: "true"
     ports:
       - "127.0.0.1:8001:8000"
     volumes:
       - ./src:/app/src
       - ./data:/app/data
+  worker:
+    environment: *local
+    volumes:
+      - ./src:/app/src
+  migrate:
+    environment: *local
+    volumes:
+      - ./src:/app/src
   db:
     ports:
       - "127.0.0.1:5432:5432"
