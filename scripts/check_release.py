@@ -47,6 +47,7 @@ for path, marker in (("/health/", b'"ok"'), ("/", b"NFL games"), ("/static/porta
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config-only", action="store_true", help="Validate the stack without starting containers")
+    parser.add_argument("--image-id-file", type=Path, help="Record the staging image for CI inspection")
     options = parser.parse_args()
     project = "sports-check-" + secrets.token_hex(8)
     cli = ["docker", "compose"] if shutil.which("docker") else ["docker-compose"]
@@ -105,6 +106,8 @@ def main():
     manage = ("exec", "-T", "web", "python", "src/manage.py")
     try:
         compose("build", "web")
+        if options.image_id_file:
+            options.image_id_file.write_text(env["WEB_IMAGE"])
         compose("up", "-d", "--no-build", "--wait", "web")
         compose(*manage, "check", "--deploy")
         compose("run", "--rm", "--no-deps", "worker", "python", "src/manage.py", "worker", "--local-check")
