@@ -113,6 +113,9 @@ for sport in NFL NHL MLB; do
   done
   uv run python research/evaluate.py "$sport" data/archive "data/replay/$sport.json"
 done
+uv run python research/verify.py --experiments data/replay
 ```
+
+The [verification script](verify.py) reconstructs the six sets of evaluation periods, checks the recorded outcome and training cutoff of each stored forecast, and recomputes scores and calibration bins. The reference runs cover 766 periods, 8,013 games and 24,039 estimates across the three models. The optional `--experiments` directory adds a comparison against the archived feature and margin results. Use the same software versions and source snapshots when investigating discrepancies.
 
 The selection and holdout windows are disjoint by period cutoff. Each run stores every model's predictions for identical games. The saved report keeps the full calibration curves. Never interpret a win-probability gap or a backtest as assurance of profitability.
