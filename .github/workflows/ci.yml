@@ -67,3 +67,17 @@ jobs:
 
       - name: Bazel tests
         run: bazel test //...
+
+      - name: Test release, accessibility and security gates
+        run: bash scripts/quality.sh
+
+      - name: Keep browser evidence and software inventory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-checks
+          path: |
+            ${{ runner.temp }}/visuals
+            ${{ runner.temp }}/sports.cdx.json
+          retention-days: 7
+          if-no-files-found: warn
