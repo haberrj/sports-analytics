@@ -201,7 +201,7 @@ FEATURES = json.loads(os.getenv("FEATURES") or "{}")
 FEEDS = json.loads(os.getenv("SPORTS_FEEDS") or "[]")
 BOOKS = json.loads(os.getenv("BOOKMAKERS") or "[]")
 LEAGUES = [s.strip().upper() for s in os.getenv("ENABLED_LEAGUES", "NFL,MLB,NHL").split(",") if s.strip()]
-if any(s not in PRODUCTION_MODELS for s in LEAGUES):
+if not LEAGUES or len(set(LEAGUES)) != len(LEAGUES) or any(s not in PRODUCTION_MODELS for s in LEAGUES):
     raise ImproperlyConfigured("Unsupported league")
 TOURNAMENTS = json.loads(os.getenv("TOURNAMENTS") or "{}")
 LOGOS = json.loads(os.getenv("TEAM_LOGOS") or "{}")
@@ -217,7 +217,10 @@ EMAIL_BACKEND = os.getenv(
     "EMAIL_BACKEND",
     "django.core.mail.backends.smtp.EmailBackend" if PRODUCTION else "django.core.mail.backends.locmem.EmailBackend",
 )
+if PRODUCTION and LEGAL_READY and os.getenv("EMAIL_HOST") in {None, "", "localhost"}:
+    raise ImproperlyConfigured("Configure transactional email before opening registration")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "noreply@example.invalid")
+EMAIL_FILE_PATH = "/tmp/dev-mail"
 EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_USE_TLS = True

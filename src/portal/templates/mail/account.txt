@@ -1,0 +1,2 @@
+{% autoescape off %}{{ message }} within one hour. Ignore this message if you did not request it.
+{{ link }}{% endautoescape %}

@@ -2,6 +2,7 @@ import json
 import logging
 import time
 import uuid
+from datetime import timedelta
 from urllib.parse import urlsplit
 
 from django.conf import settings
@@ -23,7 +24,7 @@ log = logging.getLogger("portal")
 
 
 def enabled(key, profile=None):
-    if not settings.FEATURES.get(key, False):
+    if settings.FEATURES.get(key) is not True:
         return False
     flag = Flag.objects.filter(key=key).first()
     if not flag:
@@ -71,6 +72,8 @@ def eligible(request):
     p = request.profile
     ack = signed(request, "sa_safety")
     if p:
+        if not p.acknowledged_at or p.acknowledged_at < timezone.now() - timedelta(days=180):
+            return False
         ack = {"v": p.acknowledged, "region": p.region}
     return (
         ack.get("v") == POLICY
@@ -100,7 +103,7 @@ def ad(request):
         and choices(request)
         and choices(request).advertising
         and not (request.profile and request.profile.paid)
-        and cfg.get("approved")
+        and cfg.get("approved") is True
     ):
         return str(cfg.get("text", ""))[:160]
 

@@ -17,6 +17,7 @@ x-settings: &settings
   ACCOUNT_DB_NAME: ${ACCOUNT_DB_NAME:-accounts}
   ACCOUNT_DB_USER: ${ACCOUNT_DB_USER:-members}
   ACCOUNT_DB_PASSWORD: ${ACCOUNT_DB_PASSWORD:?Set ACCOUNT_DB_PASSWORD}
+  EMAIL_HOST: ${EMAIL_HOST:-localhost}
   PGSSLMODE: verify-full
   PGSSLROOTCERT: /tls/trust/servers.crt
   DATA_KEYS: ${DATA_KEYS:?Set DATA_KEYS}
@@ -99,7 +100,7 @@ services:
 
   migrate:
     <<: *runtime
-    command: ["sh", "-ec", "python src/manage.py migrate --noinput --database=accounts && python src/manage.py migrate --noinput"]
+    command: ["sh", "-ec", "python src/manage.py migrate --noinput --database=accounts && python src/manage.py migrate --noinput && python src/manage.py check_partition"]
     environment: *settings
     depends_on:
       db:
@@ -136,7 +137,6 @@ services:
       NEWS_TOKEN: ${NEWS_TOKEN:-}
       X_TOKEN: ${X_TOKEN:-}
       CONTEXT_TOKEN: ${CONTEXT_TOKEN:-}
-      EMAIL_HOST: ${EMAIL_HOST:-localhost}
       EMAIL_PORT: ${EMAIL_PORT:-587}
       EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
       EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}

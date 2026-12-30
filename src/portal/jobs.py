@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 from django.conf import settings
-from django.db import connection, transaction
+from django.db import IntegrityError, connection, transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
@@ -139,7 +139,7 @@ def load_season(league, year):
                 raise Paused("empty schedule")
             # Undated historical games are preserved and excluded by the dataset.
             report = validate(league)
-    except (ValueError, TypeError, KeyError, Paused) as exc:
+    except (ValueError, TypeError, KeyError, Paused, IntegrityError) as exc:
         reason = str(exc) if isinstance(exc, Paused) else "malformed schedule"
         Quarantine.objects.create(league=league, reference=str(year), reason=reason)
         raise Paused(reason) from None
@@ -294,9 +294,17 @@ def monitor(job):
     issues = {
         "job " + j.key
         for j in Job.objects.exclude(key__startswith="tournament:").exclude(key="monitor")
-        if j.error or j.due < now - timedelta(minutes=15) or j.details.get("overdue")
+        if j.error
+        or j.due < now - timedelta(minutes=15)
+        or j.details.get("overdue")
+        or j.details.get("fixtures_unmatched")
+        or j.details.get("stale")
     }
-    if Mail.objects.filter(send=True, sent=None, attempts__gte=6).exists():
+    if (
+        Mail.objects.filter(send=True, sent=None)
+        .filter(Q(attempts__gte=6) | Q(created__lt=now - timedelta(minutes=30)))
+        .exists()
+    ):
         issues.add("delivery failures")
     if Quarantine.objects.filter(resolved=None).exists():
         issues.add("quarantined inputs")
@@ -326,12 +334,14 @@ def job_limit(provider):
     return next((source.get("daily_limit") for source in settings.FEEDS if source.get("id") == provider), 0)
 
 
-def tick(force=False):
+def tick(force=False, lane=None):
     from portal.context import analyze, ingest, notify
     from vault.management.commands.private_data import expire
     from vault.services import deliver
 
     for league in settings.LEAGUES:
+        if lane not in (league, None):
+            continue
         run("schedule:" + league, settings.SCHEDULE_MINUTES, schedule, league, force=force)
         run("forecast:" + league, settings.SCHEDULE_MINUTES, forecast, league, force=force)
         for book in settings.BOOKS:
@@ -344,20 +354,23 @@ def tick(force=False):
                     book,
                     force=force,
                 )
-    for source in settings.FEEDS:
-        run(
-            "feed:" + source["id"],
-            source.get("minutes", 10 if source.get("topic") == "news" else 20),
-            ingest,
-            source,
-            force=force,
+    if lane in ("reports", None):
+        for source in settings.FEEDS:
+            run(
+                "feed:" + source["id"],
+                source.get("minutes", 10 if source.get("topic") == "news" else 20),
+                ingest,
+                source,
+                force=force,
+            )
+        if settings.LLM_CONFIG:
+            run("context", 10, analyze, force=force)
+        run("notifications", 5, notify, force=force)
+    if lane in ("mail", None):
+        run("mail", 1, lambda j: {"sent": deliver()}, force=force)
+        run("retention", 1440, lambda job: expire(), force=force)
+    if lane in ("health", None):
+        run("monitor", 5, monitor, force=force)
+        Job.objects.update_or_create(
+            key="heartbeat", defaults={"success": timezone.now(), "due": timezone.now() + timedelta(minutes=2)}
         )
-    if settings.LLM_CONFIG:
-        run("context", 10, analyze, force=force)
-    run("notifications", 5, notify, force=force)
-    run("mail", 1, lambda j: {"sent": deliver()}, force=force)
-    run("retention", 1440, lambda job: expire(), force=force)
-    run("monitor", 5, monitor, force=force)
-    Job.objects.update_or_create(
-        key="heartbeat", defaults={"success": timezone.now(), "due": timezone.now() + timedelta(minutes=2)}
-    )

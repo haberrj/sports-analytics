@@ -63,6 +63,7 @@ def main():
         "DATA_KEYS": base64.urlsafe_b64encode(secrets.token_bytes(32)).decode(),
         "LEGAL_READY": "false",
         "ENVIRONMENT": "staging",
+        "ALERT_WEBHOOK": "",
         "POSTGRES_USER": "release_test",
         "POSTGRES_PASSWORD": secrets.token_urlsafe(32),
         "ALLOWED_HOSTS": "release.example.org",
@@ -106,6 +107,7 @@ def main():
         compose("build", "web")
         compose("up", "-d", "--no-build", "--wait", "web")
         compose(*manage, "check", "--deploy")
+        compose("run", "--rm", "--no-deps", "worker", "python", "src/manage.py", "worker", "--local-check")
         compose(
             *manage,
             "shell",

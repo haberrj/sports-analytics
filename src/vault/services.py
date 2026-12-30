@@ -5,6 +5,7 @@ from django.conf import settings
 from django.core import signing
 from django.core.mail import send_mail
 from django.db import transaction
+from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
 
@@ -83,11 +84,13 @@ def deliver():
             link = ""
             if msg.optional:
                 token = signing.dumps(str(profile.subject), salt="unsubscribe")
-                link = f"\nUnsubscribe: {settings.PUBLIC_URL}/unsubscribe/{token}/"
+                link = f"{settings.PUBLIC_URL}/unsubscribe/{token}/"
             try:
                 if not send_mail(
                     "Sports Analytics · " + msg.kind,
-                    msg.body + "\n\n" + RISK + link,
+                    render_to_string(
+                        "mail/delivery.txt", {"body": msg.body, "risk": RISK, "unsubscribe": link}
+                    ).strip(),
                     settings.DEFAULT_FROM_EMAIL,
                     [profile.email],
                 ):

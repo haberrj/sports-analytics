@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 import stripe
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import redirect, render
@@ -28,7 +29,7 @@ def plans(request):
         and eligible(request)
     ):
         return {}
-    return {k: v for k, v in settings.PLANS.items() if v.get("approved") and v.get("price") and v.get("label")}
+    return {k: v for k, v in settings.PLANS.items() if v.get("approved") is True and v.get("price") and v.get("label")}
 
 
 def pricing(request):
@@ -146,7 +147,11 @@ def apply_event(event):
     items = data.get("items", {}).get("data", [])
     for item in items:
         for tier, plan in settings.PLANS.items():
-            if plan.get("approved") and item["price"]["id"] == plan["price"] and p.state in ("active", "trialing"):
+            if (
+                plan.get("approved") is True
+                and item["price"]["id"] == plan["price"]
+                and p.state in ("active", "trialing")
+            ):
                 end = item.get("current_period_end") or data.get("current_period_end")
                 if end:
                     p.tier = tier
@@ -170,6 +175,6 @@ def hook(request):
         import json
 
         apply_event(json.loads(request.body))
-    except (ValueError, TypeError, KeyError, stripe.SignatureVerificationError):
+    except (ValidationError, ValueError, TypeError, KeyError, stripe.SignatureVerificationError):
         return HttpResponseBadRequest()
     return HttpResponse(status=204)

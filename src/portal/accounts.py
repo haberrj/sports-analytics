@@ -15,6 +15,7 @@ from django.db import transaction
 from django.dispatch import receiver
 from django.http import Http404, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.utils import timezone
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
@@ -83,7 +84,7 @@ def send_link(profile, kind):
     path = f"{settings.PUBLIC_URL}/confirm/{kind}/{proof}/"
     message = "Verify your address" if kind == "verify" else "Reset your password"
     Mail.objects.filter(owner=profile.owner, kind=kind, sent=None).delete()
-    enqueue(profile, kind, f"{message} within one hour. Ignore this message if you did not request it.\n{path}")
+    enqueue(profile, kind, render_to_string("mail/account.txt", {"message": message, "link": path}).strip())
 
 
 def page(request, title, form, label="Save", **kwargs):

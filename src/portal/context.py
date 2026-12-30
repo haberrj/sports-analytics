@@ -180,6 +180,12 @@ def ingest(job, source):
         Job.objects.filter(key__in=["context", "notifications"]).update(due=timezone.now())
     if bad:
         raise Paused(f"{bad} invalid feed items")
+    latest = Report.objects.filter(source=source["id"], superseded=None).order_by("-published").first()
+    if source.get("fresh_minutes"):
+        return {
+            "updated": count,
+            "stale": not latest or latest.published < timezone.now() - timedelta(minutes=source["fresh_minutes"]),
+        }
     return {"updated": count}
 
 
@@ -202,6 +208,8 @@ def evidence(prediction, now):
             {
                 "id": r.pk,
                 "title": r.title,
+                "topic": r.topic,
+                "stats": r.stats,
                 "status": r.status,
                 "conflict": r.conflict,
                 "source": r.source,
@@ -234,6 +242,14 @@ def complete(config, document):
         "temperature": 0,
     }
     reserve("ai", config.get("daily_units", 0), config.get("units_per_request", 0))
+    if config.get("format") == "structured":
+        return json.loads(
+            fetch(
+                config["url"],
+                token=token,
+                body={"model": config["model"], "instructions": system, "evidence": document, "max_tokens": 300},
+            )
+        )
     raw = json.loads(fetch(config["url"], token=token, body=payload))
     return json.loads(raw["choices"][0]["message"]["content"])
 
@@ -245,7 +261,7 @@ def explain(prediction):
         return
     data = evidence(prediction, now)
     sources = {s["id"]: s for s in data["sources"]}
-    key = digest([cfg["model"], cfg["url"], prediction.pk, data])
+    key = digest([cfg["model"], cfg["url"], cfg.get("format"), enabled("experiment"), prediction.pk, data])
     if not sources or Analysis.objects.filter(key=key).exists():
         return
     signals = []
@@ -264,6 +280,7 @@ def explain(prediction):
                     set(item) != {"kind", "id"}
                     or type(item["id"]) is not int
                     or item["id"] not in sources
+                    or item["kind"] not in {"context", sources[item["id"]]["topic"]}
                     or item["kind"] not in {"injury", "lineup", "context"}
                 ):
                     raise ValueError()

@@ -501,3 +501,105 @@ def test_tournament_simulations(league, size, n):
     winner = sports.playoff_winner(league, fields, records, Random(22))
     assert winner in [t for pairs in fields for pair in pairs for t in pair]
     assert winner == sports.playoff_winner(league, fields, records, Random(22))
+
+
+def test_lane_isolation_staleness_and_delivery(client, settings, monkeypatch):
+    settings.LEAGUES = ["MLB"]
+    settings.FEEDS = [
+        {
+            "id": "local",
+            "league": "MLB",
+            "authorized": True,
+            "daily_limit": 5,
+            "fresh_minutes": 10,
+            "url": "https://example.org",
+        }
+    ]
+    with patch.object(jobs, "load_season") as schedule, patch.object(context, "fetch", return_value=b'{"items":[]}'):
+        jobs.tick(lane="reports")
+        assert Job.objects.get(key="feed:local").details["stale"]
+        call_command("worker", local_check=True)
+        assert Incident.objects.filter(key="job feed:local", resolved=None).exists()
+        assert client.get("/api/v1/status/").json()["scheduler"]
+        schedule.assert_not_called()
+    monkeypatch.setenv("ALERT_WEBHOOK", "https://example.org/alerts")
+    with patch.object(context, "fetch") as requests:
+        jobs.tick(True, "health")
+        jobs.tick(True, "health")
+        requests.assert_called_once()
+    config = {
+        "token_env": "SMOKE_CONTEXT",
+        "url": "https://example.org",
+        "format": "structured",
+        "model": "check",
+        "units_per_request": 1,
+        "daily_units": 1,
+    }
+    monkeypatch.setenv("SMOKE_CONTEXT", "sample")
+    with patch.object(context, "fetch", return_value=b'{"abstain":true}'):
+        assert context.complete(config, {"sources": []})["abstain"]
+        with pytest.raises(jobs.Paused):
+            context.complete(config, {})
+    with patch("portal.context.socket.getaddrinfo", return_value=[(0, 0, 0, 0, ("127.0.0.1", 443))]):
+        with pytest.raises(jobs.Paused, match="non-public"):
+            context.fetch("https://example.org")
+    rss = (
+        b"<rss><channel><item><title>Results</title><link>https://example.org/r</link>"
+        b"<pubDate>Wed, 30 Dec 2026 10:00:00 GMT</pubDate></item></channel></rss>"
+    )
+    assert next(context.articles({"format": "rss"}, rss))["title"] == "Results"
+    assert next(
+        context.articles({"format": "x"}, b'{"data":[{"text":"R","id":"1","created_at":"2026-01-01T10:00:00Z"}]}')
+    )["url"].endswith("/1")
+
+
+def test_region_limits_and_consent_expiry(client):
+    game = slate("NFL")[-1]
+    q = snapshot(game)
+    p = member(client)
+    path = f"/games/NFL/{game.pk}/"
+    client.post("/safety/", dict(ACK, region="DE"))
+    assert not client.get(path).context["offers"]
+    target = f"/bets/record/{q.pk}/"
+    assert client.post(target, {"stake": 10, "mode": "mock"}).status_code == 302
+    assert not TrackedBet.objects.exists()
+    client.post("/safety/", ACK)
+    assert client.get(path).context["offers"]
+    Account.objects.filter(pk=p.pk).update(acknowledged_at=timezone.now() - timedelta(days=181))
+    assert not client.get(path).context["offers"]
+    assert client.get(target).url == "/safety/"
+
+
+def test_standings_and_reproducibility(client):
+    from teams.models import Conference, Division, Team, TeamSeason
+
+    records = slate("NHL")
+    Game.objects.update(phase="regular_season")
+    season = records[0].season
+    teams = list(Team.objects.all())
+    for i in range(2, 32):
+        key = "T" + str(i)
+        teams.append(Team.objects.create(external_id=key, city="North", name=key, slug=key, abbreviation=key))
+    for j in range(2):
+        c = Conference.objects.create(league=season.league, name=str(j), abbreviation=str(j))
+        for d in range(2):
+            div = Division.objects.create(conference=c, name=str(d), abbreviation=str(d))
+            offset = j * 16 + d * 8
+            for team in teams[offset : offset + 8]:
+                TeamSeason.objects.update_or_create(
+                    team=team,
+                    season=season,
+                    defaults={
+                        "name": team.name,
+                        "city": team.city,
+                        "abbreviation": team.abbreviation,
+                        "conference": c,
+                        "division": div,
+                    },
+                )
+    path = "/teams/NHL/?simulate=1&seed=65"
+    result = client.get(path).context
+    assert result["draws"] == 200 and result["remaining"] == 1 and len(result["brackets"]) == 2
+    assert sum(row[4] for row in result["table"]) == pytest.approx(1)
+    assert sum(row[3] for row in result["table"]) == pytest.approx(16)
+    assert result["table"] == client.get(path).context["table"]

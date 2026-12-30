@@ -3,7 +3,7 @@ x-local: &local
   ENVIRONMENT: development
   PUBLIC_URL: http://localhost:8001
   APPROVED_REGIONS: ${APPROVED_REGIONS:-CA,DE}
-  EMAIL_BACKEND: django.core.mail.backends.locmem.EmailBackend
+  EMAIL_BACKEND: django.core.mail.backends.filebased.EmailBackend
 
 services:
   web:
