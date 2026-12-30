@@ -1,0 +1,8 @@
+{% for item in reports %}<article class="panel">
+<small>{{ item.league }} · {{ item.topic|capfirst }}{% if item.team %} · {{ item.team }}{% endif %}</small>
+<h3><a href="{{ item.url }}" rel="noreferrer noopener">{{ item.title }} ↗</a></h3>
+{% if item.player_key %}<a href="{% url 'player' item.league 'feed' item.pk %}">{{ item.player|default:"Player details" }}</a>{% endif %}
+{% if item.status %}<p>{{ item.status }}</p>{% endif %}{% if item.conflict %}<p class="notice">Conflicting reports · verify at source.</p>{% endif %}
+{% for name,value in item.stats.items %}<span>{{ name }} · {{ value }}</span> {% endfor %}
+<small>{{ item.source }} · {{ item.reliability }} · Published {{ item.published }} · Retrieved {{ item.retrieved }}</small>
+</article>{% empty %}<p class="empty">No authorized reports available for this selection.</p>{% endfor %}

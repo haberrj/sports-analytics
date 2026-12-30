@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Service status{% endblock %}
+{% block content %}<h1>Service status</h1><section class="panel"><h2>{% if scheduler and not open_incidents and not failures %}Operational{% else %}Updates may be delayed{% endif %}</h2><p>Background updates · {{ scheduler|yesno:"Running,Waiting for heartbeat" }}. Open issues · {{ open_incidents }}.</p><p>Check individual game timestamps before using the data.</p></section>{% endblock %}

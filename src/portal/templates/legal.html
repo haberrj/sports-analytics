@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Privacy and terms{% endblock %}
+{% block content %}<h1>Privacy, terms & Impressum</h1>
+{% if not ready %}<p class="notice">Preview for review. Commercial features are disabled. The operator must complete the legal and provider details before public launch.</p>{% endif %}
+<h2>Operator and controller</h2><p>{{ company.name|default:"Operator pending" }} · {{ company.address|default:"Address pending" }} · {{ company.contact|default:"Contact pending" }}</p><p>{{ company.disclosures }}</p>
+<h2>Privacy notice</h2>
+<p>Account details, private records, favorites and support requests provide the service you request. Security logs, rate limits and access audits protect accounts. We propose contract performance for account services, legitimate interests for proportionate security and consent for optional communications, statistics and advertising. Billing records may also be subject to retention duties.</p>
+<p>Session and CSRF cookies protect signed-in requests. Theme, safety and cookie settings store requested choices. Optional statistics record daily totals. <a href="{% url 'cookies' %}">Change or withdraw consent</a>. Your profile controls notifications.</p>
+<p>{{ company.processors|default:"Hosting, mail, payment and transfer disclosures pending." }} {{ company.retention|default:"Accounts and records persist until deletion. Security and support retention periods must be confirmed before launch." }}</p>
+<p>Access, correct or export your records in <a href="{% url 'profile' %}">your account</a>. Use Security for deletion. Contact the operator for restrictions, objection, portability, correction or help. You may complain to a data protection authority. Predictions concern games and do not determine individual eligibility for credit or employment.</p>
+<h2>Terms and limitations</h2>
+<p>This is an informational service. Data can be incomplete, delayed or wrong. Use your own judgment. Never gamble based on a forecast. There is no assurance of accuracy or returns. Nothing here excludes mandatory rights or liability that cannot lawfully be limited.</p>
+<p lang="de">Statistiken können fehlerhaft oder veraltet sein. Keine Gewinngarantie. Verzichte auf Glücksspiel. Gesetzliche Ansprüche und zwingende Haftung bleiben unberührt.</p>
+<p>{{ company.terms }}</p><h2>Cancellation and refunds</h2><p>{{ company.refunds|default:"No new paid offers during preview. Contact support for existing subscriptions." }} <a href="{% url 'pricing' %}">Manage or cancel</a>.</p>{% endblock %}

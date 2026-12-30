@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="panel narrow"><h1>{{ title }}</h1>
+{% if safety %}
+<p>Avoid gambling. Addiction and financial loss are possible. No outcome or profit is guaranteed. Decide independently. Never borrow or chase losses.</p>
+<p lang="de">Verzichte auf Glücksspiel. Sucht und Geldverlust drohen. Ergebnisse und Gewinne sind nicht garantiert. Entscheide selbst. Spiele nie auf Kredit und jage Verlusten nie nach.</p>
+<p><a href="https://www.check-dein-spiel.de/hilfe-fuer-spieler/">Hilfe in Deutschland</a> · <a href="https://gamblingtherapy.org/">Gambling Therapy</a></p>
+<p>Stop, take a break and seek support. You can hide prices anytime. This acknowledgement records version {{ version }} and does not waive legal rights.</p>
+<form method="post">{% csrf_token %}<button name="withdraw" value="1">Hide odds and revoke acknowledgement</button></form>
+{% if not ready %}<p>This is a preview. Public price access requires approval for your location.</p>{% endif %}
+{% endif %}
+{% if setup %}<details><summary>Set up an authenticator</summary><p>Add this private key manually to your authenticator. Enter the current six-digit code and choose Enable. Do not share it.</p><code>{{ setup }}</code></details>{% endif %}
+{% if title == 'Create account' %}<p>Read the <a href="{% url 'legal' %}">terms and privacy notice</a> and <a href="{% url 'safety' %}">risk warnings</a>. Use a pseudonym as your username.</p>{% endif %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="primary">{{ label }}</button></form>
+</section>
+{% endblock %}

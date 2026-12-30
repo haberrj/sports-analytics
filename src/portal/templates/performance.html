@@ -1,19 +1,15 @@
-{% extends "base.html" %}
-{% load display %}
-{% block title %}{{ sport }} performance{% endblock %}
-{% block content %}
-<h1>{{ sport }} model performance</h1>
-<p>Lower log loss and Brier scores indicate better probability estimates. Calibration compares average forecasts with observed home wins.</p>
-<h2>Live forecasts</h2>
-<p>Last saved estimate before each completed game across all models. Ties excluded.</p>
-{% if metrics %}{% include "metrics.html" %}
-{% else %}<p class="empty">No settled pregame predictions yet.</p>{% endif %}
-<h2>Latest historical backtest</h2>
-{% if run %}
-  <p>Run #{{ run.pk }} · {{ run.configuration.version }} · {{ run.configuration.start|slice:":10" }} to {{ run.configuration.end|slice:":10" }} · {{ run.report.periods|length }} periods</p>
-  {% for name, result in run.report.overall.items %}
-    <h3>{{ name|capfirst }} {% if name == run.report.selected %}<span class="tag">Lowest loss in run</span>{% endif %}</h3>
-    {% include "metrics.html" with metrics=result %}
-  {% endfor %}
-{% else %}<p class="empty">No saved backtest for this league.</p>{% endif %}
-{% endblock %}
+{% extends "base.html" %}{% load display %}{% block title %}{{ sport }} performance{% endblock %}
+{% block content %}<h1>{{ sport }} performance</h1>
+<form class="filters panel" method="get">
+<label>Source<select name="run"><option value="">Live snapshots</option>{% for r in runs %}<option value="{{ r.pk }}" {% if run_id == r.pk|stringformat:"s" %}selected{% endif %}>Backtest #{{ r.pk }} · {{ r.configuration.start|slice:":10" }} to {{ r.configuration.end|slice:":10" }}</option>{% endfor %}</select></label>
+<label>Season<select name="season"><option value="">All</option>{% for s in seasons %}<option {% if season == s.name %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></label>
+<label>Model<select name="model"><option value="">All</option>{% for m in models %}<option {% if model == m %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></label><button>Apply</button></form>
+<p>Each model uses its last pregame estimate for each decisive result, or the selected historical run. Sample sizes can differ for live forecasts. Compare models on the same backtest for matched games. Lower log loss and Brier scores are better.</p>
+{% for name,m in by_model.items %}<h2>{{ name|capfirst }}</h2>{% include "metrics.html" with metrics=m %}<p>Approximate 95% Wilson interval for accuracy · {{ m.interval.0|pct }} – {{ m.interval.1|pct }}. Assumes independent games. This is not a range for one game.</p>{% empty %}<p>No settled pregame predictions yet.</p>{% endfor %}
+<details class="panel"><summary>Finals with no matching snapshot · {{ missing }}</summary><p>Includes games outside the training or evaluation window. Some games lack prior results or scheduled times.</p>{% for g in missed %}<p><a href="{% url 'game' sport g.pk %}">{{ g }}</a> · {{ g.start_time }}</p>{% endfor %}</details>
+{% for name,group in experiments.items %}<h2>Experimental · {{ name }}</h2><p>Last saved AI estimate before each completed game versus its statistical baseline, on identical games. Abstentions excluded. No automatic adjustment.</p>{% for label,m in group.items %}<h3>{{ label|capfirst }}</h3>{% include "metrics.html" with metrics=m %}{% endfor %}{% endfor %}
+<h2>Forecast archive</h2><p>All matching pregame snapshots, including misses and superseded estimates. Read <a href="{% url 'faq' %}">how they are made</a>.</p>
+<div class="cards">{% for row in records %}<article class="panel"><a href="{% url 'game' sport row.game.pk %}">{{ row.game }}</a><small>{{ row.game.start_time }} · {{ row.game.season }}</small>
+<p>Home {{ row.home_probability|pct }} · {{ row.outcome }}</p>
+<small>{{ row.model }} · {{ row.version }} · Data through {{ row.training_cutoff }} · Saved {{ row.generated_at }}</small></article>{% empty %}<p>No saved forecasts for this selection.</p>{% endfor %}</div>
+{% include "page.html" with items=records %}{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Following{% endblock %}{% block content %}
+<h1>Following</h1><a href="{% url 'profile' %}">Choose favorite teams and leagues</a>
+<h2>Upcoming games</h2><div class="cards">{% for g in upcoming %}<a class="panel" href="{% url 'game' g.season.league.abbreviation g.pk %}">{{ g }}<small>{{ g.start_time }} · {{ g.season }}</small></a>{% empty %}<p>No matching games.</p>{% endfor %}</div>
+<h2>Recent reports</h2>{% include "reports.html" %}{% endblock %}

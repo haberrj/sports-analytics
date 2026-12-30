@@ -14,6 +14,7 @@
 </div>
 <h2>All records</h2>
 {% for bet in records %}
+  {% if not bet.snapshot %}<p>Market no longer available · Stake {{ bet.stake }} · Price {{ bet.price }}</p>{% else %}
   {% with f=bet.snapshot.sportsbook_fixture %}
     <article class="panel">
       <div class="line"><a href="{% url 'game' f.game.season.league.abbreviation f.game.pk %}">{{ f.game }}</a><b>{{ bet.result|capfirst }}</b></div>
@@ -23,6 +24,6 @@
         <div><small>Stake</small>{{ bet.stake }}</div><div><small>Payout</small>{{ bet.payout|default_if_none:"—" }}</div>
         <div><small>Profit</small>{{ bet.profit|signed }}</div></div>
     </article>
-  {% endwith %}
+  {% endwith %}{% endif %}
 {% empty %}<p class="empty">No tracked bets yet. <a href="{% url 'home' %}">Browse games</a> to record one from a current market.</p>{% endfor %}
 {% endblock %}

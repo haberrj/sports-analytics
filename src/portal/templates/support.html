@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Support{% endblock %}
+{% block content %}<h1>Support & feedback</h1><div class="pair"><section class="panel"><h2>Private request</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button>Send to support</button></form>
+<h2>Your requests</h2>{% for ticket in tickets %}<article><small>#{{ ticket.pk }} · {{ ticket.category }} · {{ ticket.resolved|yesno:"Closed,Open" }}</small>{{ ticket.body }}<p>{{ ticket.reply|default:"Awaiting a reply" }}</p></article>{% empty %}<p>No requests yet.</p>{% endfor %}</section>
+<div><section class="panel"><h2>Feature requests</h2>{% for item in proposals %}<form method="post">{% csrf_token %}<p>{{ item.title }} · {{ item.voters.count }} votes</p><button name="vote" value="{{ item.pk }}">{% if item.pk in votes %}Remove vote{% else %}Vote{% endif %}</button></form>{% empty %}No open proposals.{% endfor %}</section>
+<section class="panel"><h2>What changed</h2>{% for item in notices %}<small>{{ item.created }} · {{ item.get_kind_display }}</small><p>{{ item.body }}</p>{% empty %}No announcements.{% endfor %}</section></div></div>{% endblock %}

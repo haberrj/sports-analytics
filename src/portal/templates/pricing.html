@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Plans and cancellation{% endblock %}
+{% block content %}<h1>Plans and cancellation</h1><p>Core statistics are free. Paid subscriptions remove advertising. No plan promises better outcomes.</p>
+{% if profile.customer %}<section class="panel"><h2>{{ profile.tier }} · {{ profile.state }}</h2><p>{% if profile.cancel_pending %}Cancels at period end.{% endif %} {{ profile.paid_until|default:"" }}</p>
+<form method="post" action="{% url 'manage' %}">{% csrf_token %}<button>Invoices and subscription settings</button></form></section>{% endif %}
+{% for key,plan in plans.items %}<article class="panel"><h2>{{ key }}</h2><p>{{ plan.label }} · Ad-free</p>
+{% if profile.verified and not profile.paid %}<form action="{% url 'checkout' %}" method="post">{% csrf_token %}<button name="tier" value="{{ key }}">Review hosted checkout</button></form>{% else %}A verified free account is required.{% endif %}</article>{% empty %}<p>New subscriptions are unavailable.</p>{% endfor %}
+<p><a href="{% url 'support' %}">Request cancellation or refund</a> · <a href="{% url 'legal' %}">Terms & operator contact</a></p>
+{% endblock %}

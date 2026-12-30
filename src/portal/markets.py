@@ -59,7 +59,7 @@ def moneylines(game, forecast=None, favourite=None):
         if current:
             best[side] = max(best[side], quote.decimal_odds)
         implied = 1 / float(quote.decimal_odds)
-        model = getattr(forecast, side + "_probability") if forecast else None
+        model = getattr(forecast, side + "_probability") if forecast and current else None
         offers.append(
             {
                 "quote": quote,
@@ -68,7 +68,8 @@ def moneylines(game, forecast=None, favourite=None):
                 "current": current,
                 "team": getattr(game, side + "_team"),
                 "side": side,
-                "implied": implied,
+                "implied": implied if current else None,
+                "expected": None if model is None else 100 * (model * float(quote.decimal_odds) - 1),
                 "model": model,
                 "gap": None if model is None else 100 * (model - implied),
                 "preferred": region.sportsbook_id == favourite,

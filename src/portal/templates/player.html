@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}{{ athlete }}{% endblock %}{% block content %}<h1>{{ athlete }}</h1>
+{% for status in statuses %}<p>{{ status.status }} · {{ status.captured_at }}</p>{% endfor %}
+{% for stat in stats %}<article class="panel"><a href="{% url 'game' sport stat.game_id %}">{{ stat.game }}</a> · {{ stat.game.start_time }}<p>Passing {{ stat.passing_yards }} yd · Rushing {{ stat.rushing_yards }} yd · Receiving {{ stat.receiving_yards }} yd</p>
+<small>Updated {{ stat.game.last_synced_at }}</small></article>{% empty %}<p>No NFL box scores on file.</p>{% endfor %}{% include "reports.html" %}{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<div class="heading"><h1>{{ profile.label }}</h1><form action="{% url 'logout' %}" method="post">{% csrf_token %}<button>Sign out</button></form></div>
+<nav aria-label="Account"><a href="{% url 'preferences' %}">Preferences</a><a href="{% url 'security' %}">Security & deletion</a><a href="{% url 'support' %}">Help & feedback</a><a href="{% url 'welcome' %}">Quick tour</a><a href="{% url 'pricing' %}">Subscription</a></nav>
+<div class="pair"><section class="panel"><h2>Personalize your overview</h2>
+<p>Only you can see your choices. Select multiple teams with Ctrl or Command on desktop.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="primary">Save profile</button></form></section>
+<div><section class="panel"><h2>Account details</h2>
+<p>{{ profile.email|default:"No email set" }} · {% if profile.verified %}Verified{% else %}Unverified{% endif %}</p>
+<p>{% if profile.mfa_secret %}Authenticator enabled{% else %}Authenticator off{% endif %} · {% if profile.paid %}{{ profile.tier }}{% else %}Free{% endif %}</p>
+<p><a href="{% url 'safety' %}">Price access and safety controls</a></p>
+<form method="post" action="{% url 'export' %}">{% csrf_token %}<button>Export my data</button></form>
+</section><section class="panel"><h2>Inbox</h2>
+{% for msg in inbox %}<article><small>{{ msg.created }} · {{ msg.kind }}</small><p>{{ msg.body }}</p></article>{% empty %}<p>No updates yet. Team updates are opt-in.</p>{% endfor %}</section></div></div>
+{% endblock %}

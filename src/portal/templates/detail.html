@@ -3,7 +3,8 @@
 {% block title %}{{ game }}{% endblock %}
 {% block content %}
 <a href="{% url 'games' sport %}">← {{ sport }} games</a>
-<h1>{{ game }}</h1>
+<h1>{% badge game.away_team sport %} {{ game.away_team }} @ {% badge game.home_team sport %} {{ game.home_team }}</h1>
+<nav aria-label="Matchup"><a href="{% url 'team' sport game.away_team.slug %}?against={{ game.home_team.slug }}">Head-to-head</a><a href="{% url 'performance' sport %}">Calibration and results</a></nav>
 <p>{{ game.start_time|date:"l, F j, Y · H:i"|default:"Time to be confirmed" }} · {{ game.get_status_display }}
   {% if game.status == 'final' %} · {{ game.away_score|default_if_none:"—" }} – {{ game.home_score|default_if_none:"—" }}{% endif %}
   {% if game.neutral_site %} · Neutral site{% endif %}</p>
@@ -35,19 +36,24 @@
     </details>
   {% else %}<p class="empty">Prediction unavailable. This matchup has no saved pregame estimate.</p>{% endif %}
 </section>
+{% if analysis %}<section class="panel"><h2>Experimental AI context</h2><small>{{ analysis.model }} · {{ analysis.created }}</small><p>{{ analysis.summary }}</p>
+{% for signal in analysis.signals %}{% for evidence in analysis.evidence.sources %}{% if evidence.id == signal.id %}<p>{{ signal.kind|capfirst }} · <a href="{{ evidence.url }}" rel="noreferrer">{{ evidence.title }}</a><small>{{ evidence.source }} · {{ evidence.published }}</small></p>{% endif %}{% endfor %}{% endfor %}</section>{% endif %}
 <h2>Moneyline comparison</h2>
+{% include "explanation.html" %}
 <p>Implied probability is 1 ÷ decimal odds, including the bookmaker margin. The gap is model minus implied in percentage points. A positive gap does not guarantee a profit.</p>
 {% if failed %}<p role="status" class="notice">An odds feed failed to refresh. Check the timestamps on saved prices.</p>{% endif %}
+{% if not allowed %}<p class="empty">Price comparisons are hidden. <a href="{% url 'safety' %}">Review age, location and safety settings</a>.</p>{% else %}
 {% for offer in offers %}
-  {% ifchanged offer.side %}<h3>{{ offer.team }} · {{ offer.side|capfirst }}</h3>{% endifchanged %}
+  {% ifchanged offer.side %}<h3>{% badge offer.team sport %} {{ offer.team }} to win · {{ offer.side|capfirst }}</h3>{% endifchanged %}
   <article class="panel offer">
     <div class="line"><strong>{{ offer.region }} {% if offer.preferred %}★{% endif %}</strong>
       {% if offer.best %}<span class="tag">Best price</span>{% elif not offer.current %}<span class="muted">Historical · unavailable</span>{% endif %}</div>
     <div class="numbers">
-      <div><small>Price</small>{{ offer.quote.decimal_odds|odds:prefs.odds_format }}</div>
+      <div><small>Decimal price</small>{{ offer.quote.decimal_odds|odds:"decimal" }}{% if prefs.odds_format == 'american' %} ({{ offer.quote.decimal_odds|odds:prefs.odds_format }}){% endif %}</div>
       <div><small>Model</small>{{ offer.model|pct }}</div>
       <div><small>Implied</small>{{ offer.implied|pct }}</div>
-      <div><small>Gap (pp)</small>{{ offer.gap|signed }}</div>
+      <div><small>Edge (pp)</small>{{ offer.gap|signed }}</div>
+      <div><small>Estimated return</small>{% if offer.expected != None %}{{ offer.expected|signed }}%{% else %}—{% endif %}</div>
     </div>
     <div class="actions">
       <details><summary>Price history · {{ offer.history|length }}</summary>
@@ -63,4 +69,9 @@
     <small>Price changed {{ offer.quote.source_changed_at|date:"M j, Y H:i" }}</small>
   </article>
 {% empty %}<p class="empty">No moneyline prices available for this matchup.</p>{% endfor %}
+{% if closing %}<h2>Last observed pregame prices</h2>
+<p>Only prices recorded before the start are included. These may differ from actual closing prices. Missing bookmakers have no eligible history.</p>
+{% for c in closing %}<article class="panel">{{ c.side }} · {{ c.quote.sportsbook_fixture.sportsbook_region }} · {{ c.quote.decimal_odds|odds:"decimal" }}
+<p>Implied {{ c.implied|pct }} · Model {{ c.model|pct }} · Edge {{ c.gap|signed }} pp</p><small>{{ c.quote.source_changed_at }}</small></article>{% endfor %}{% endif %}
+{% endif %}
 {% endblock %}

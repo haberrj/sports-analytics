@@ -19,4 +19,6 @@
   {% for game in recent %}{% include "match.html" %}
   {% empty %}<p class="empty">No final scores yet.</p>{% endfor %}
 </div>
+{% if refresh %}<p class="micro">Forecast refresh · {{ refresh.success|default:"Waiting" }} · {{ refresh.details.status }}{% if refresh.error %} · Delayed{% endif %}</p>{% endif %}
+{% if advert %}<aside class="panel"><small>Advertisement</small>{{ advert }}</aside>{% endif %}
 {% endblock %}

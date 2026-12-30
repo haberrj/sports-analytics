@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Quick tour{% endblock %}
+{% block content %}<section class="panel narrow">
+<small>Quick tour · {{ step|add:1 }} of 3</small>
+{% if step == 0 %}<h1>Follow a team</h1><p>Choose your teams and leagues on your profile to collect games and news in Following.</p>
+{% elif step == 1 %}<h1>Read a forecast</h1><p>A 55% estimate still leaves a 45% chance for the other side in a decisive game. Use Performance to check how often the model was wrong.</p>
+{% else %}<h1>Keep control</h1><p>Leave prices hidden and use the site for sports analysis. Mock records involve no money. <a href="{% url 'safety' %}">Get support or hide odds.</a></p>{% endif %}
+<form method="post">{% csrf_token %}<button>{% if step == 2 %}Finish{% else %}Next{% endif %}</button></form>
+</section>{% endblock %}

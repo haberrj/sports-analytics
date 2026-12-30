@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Cookie settings{% endblock %}
+{% block content %}<section class="panel narrow"><h1>Cookie settings</h1>
+<p>Sign-in, security and explicitly requested settings use first-party storage. Optional services are off until you choose. You can withdraw here at any time. <a href="{% url 'legal' %}">Privacy notice</a></p>
+<form method="post">{% csrf_token %}
+<label><input name="analytics" type="checkbox" {% if consent.analytics %}checked{% endif %}> Aggregate usage and response-time statistics</label>
+<label><input name="advertising" type="checkbox" {% if consent.advertising %}checked{% endif %}> Contextual advertising where eligible</label>
+<div class="choices"><button name="choice" value="none">Reject all</button><button name="choice" value="all">Accept all</button></div>
+<button name="choice" value="custom">Save my choices</button></form>
+{% if consent %}<p role="status">Saved {{ consent.created }} · Version {{ consent.version }}. Analytics {{ consent.analytics|yesno:"on,off" }}. Advertising {{ consent.advertising|yesno:"on,off" }}.</p>{% endif %}
+</section>{% endblock %}

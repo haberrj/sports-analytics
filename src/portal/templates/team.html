@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load display %}{% block title %}{{ team }}{% endblock %}{% block content %}
+<h1>{% badge team sport %} {{ team }}</h1><h2>Head-to-head and form</h2>
+<form class="filters panel"><label>Opponent<select name="against"><option value="">All</option>{% for t in others %}<option value="{{ t.slug }}" {% if request.GET.against == t.slug %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+<label>Season<select name="season"><option value="">All</option>{% for s in seasons %}<option {% if request.GET.season == s.season.name %}selected{% endif %}>{{ s.season.name }}</option>{% endfor %}</select></label><button>Compare</button></form>
+<p>{{ count }} completed · {{ wins }} wins · {{ losses }} losses · {{ ties }} ties. Per game scored {{ scored|floatformat:2|default:"—" }} / allowed {{ allowed|floatformat:2|default:"—" }}.</p>
+<div class="cards">{% for game in games %}{% include "match.html" %}{% empty %}No matching results.{% endfor %}</div>
+{% if games %}<small>Latest result refreshed {{ games.0.last_synced_at }}</small>{% endif %}
+<h2>Upcoming schedule</h2><div class="cards">{% for game in next_games %}{% include "match.html" %}{% empty %}Schedule unavailable.{% endfor %}</div>
+<h2>Players and reports</h2>{% for p in players %}<p><a href="{% url 'player' sport 'nfl' p.pk %}">{{ p }}</a></p>{% endfor %}
+{% include "reports.html" %}{% endblock %}

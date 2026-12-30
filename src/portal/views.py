@@ -13,11 +13,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
-from betting.models import FeedStatus, OddsSnapshot, Preferences, SportsbookFixture, TrackedBet
+from betting.models import FeedStatus, OddsSnapshot, Preferences, Sportsbook, SportsbookFixture, TrackedBet
 from games.models import Game
+from portal.guard import POLICY, ad, choices, eligible, enabled, external_allowed, signed
 from portal.markets import moneylines
-from predictions.models import Backtest, Prediction
-from predictions.pipeline.metrics import summarize
+from portal.models import Analysis, Job
+from predictions.models import Prediction
+from vault.services import RISK
 
 
 class BetForm(forms.Form):
@@ -26,14 +28,30 @@ class BetForm(forms.Form):
 
 
 class PreferencesForm(forms.ModelForm):
+    sportsbook = forms.ModelChoiceField(queryset=Sportsbook.objects.all(), required=False, label="Preferred sportsbook")
+
+    def save(self, commit=True):
+        self.instance.sportsbook_id = getattr(self.cleaned_data.get("sportsbook"), "pk", None)
+        return super().save(commit=commit)
+
     class Meta:
         model = Preferences
-        fields = ["odds_format", "sportsbook"]
+        fields = ["odds_format"]
         labels = {"sportsbook": "Preferred sportsbook"}
 
 
 def navigation(request):
-    return {"sports": list(settings.PRODUCTION_MODELS)}
+    profile = getattr(request, "profile", None)
+    return {
+        "sports": settings.LEAGUES,
+        "profile": profile,
+        "theme": profile.theme if profile else signed(request, "sa_theme").get("mode", "system"),
+        "version": POLICY,
+        "risk": RISK,
+        "company": settings.COMPANY,
+        "ready": settings.LEGAL_READY,
+        "choice": choices(request) if hasattr(request, "user") else None,
+    }
 
 
 def preference(user):
@@ -43,7 +61,7 @@ def preference(user):
 
 
 def sport_code(sport):
-    if sport.upper() not in settings.PRODUCTION_MODELS:
+    if sport.upper() not in settings.LEAGUES:
         raise Http404
     return sport.upper()
 
@@ -59,8 +77,8 @@ def games_with_forecasts(sport):
     )
 
 
-def dashboard(request, sport="NFL"):
-    sport = sport_code(sport)
+def dashboard(request, sport=None):
+    sport = sport_code(sport or settings.LEAGUES[0])
     games = games_with_forecasts(sport)
     now = timezone.now()
     upcoming = games.filter(Q(status="scheduled", start_time__gt=now) | Q(status="in_progress")).order_by(
@@ -70,7 +88,13 @@ def dashboard(request, sport="NFL"):
     return render(
         request,
         "dashboard.html",
-        {"sport": sport, "upcoming": Paginator(upcoming, 24).get_page(request.GET.get("page")), "recent": recent[:12]},
+        {
+            "sport": sport,
+            "refresh": Job.objects.filter(key="forecast:" + sport).first(),
+            "advert": ad(request),
+            "upcoming": Paginator(upcoming, 24).get_page(request.GET.get("page")),
+            "recent": recent[:12],
+        },
     )
 
 
@@ -79,7 +103,26 @@ def detail(request, sport, pk):
     game = get_object_or_404(games_with_forecasts(sport), pk=pk)
     prefs = preference(request.user)
     forecast = game.live[0] if game.live else None
-    offers = moneylines(game, forecast, prefs.sportsbook_id)
+    from portal.sports import closing
+
+    allowed = eligible(request)
+    offers = moneylines(game, forecast, prefs.sportsbook_id) if allowed else []
+    links = external_allowed(request)
+    import os
+    from urllib.parse import urlsplit
+
+    for offer in offers:
+        if (
+            not links
+            or not offer["url"]
+            or urlsplit(offer["url"]).hostname not in os.getenv("APPROVED_LINK_HOSTS", "").split(",")
+        ):
+            offer["url"] = None
+    analysis = (
+        Analysis.objects.filter(prediction=forecast).order_by("-created").first()
+        if forecast and enabled("context")
+        else None
+    )
     return render(
         request,
         "detail.html",
@@ -89,6 +132,9 @@ def detail(request, sport, pk):
             "forecast": forecast,
             "prefs": prefs,
             "offers": offers,
+            "allowed": allowed,
+            "analysis": analysis,
+            "closing": closing(game, forecast) if allowed else [],
             "failed": FeedStatus.objects.filter(sport=sport, failed=True).exists(),
         },
     )
@@ -97,6 +143,8 @@ def detail(request, sport, pk):
 @login_required
 @transaction.atomic
 def track(request, pk):
+    if not eligible(request):
+        return redirect("safety")
     quote = get_object_or_404(OddsSnapshot, pk=pk, market_type="moneyline", side__in=["home", "away"])
     fixture = SportsbookFixture.objects.select_for_update().get(pk=quote.sportsbook_fixture_id)
     game = (
@@ -110,8 +158,12 @@ def track(request, pk):
         messages.warning(request, "That price is no longer available. Review the latest market before recording.")
         return redirect("game", sport, game.pk)
     form = BetForm(request.POST if request.method == "POST" else None)
+    if not (settings.LEGAL_READY and enabled("real_records", request.profile)):
+        form.fields["mode"].choices = [("mock", "Mock")]
     if request.method == "POST" and form.is_valid():
-        TrackedBet.objects.create(owner=request.user, snapshot=quote, price=quote.decimal_odds, **form.cleaned_data)
+        TrackedBet.objects.create(
+            owner=request.user, snapshot_id=quote.pk, price=quote.decimal_odds, **form.cleaned_data
+        )
         messages.success(request, "Saved to your private history.")
         return redirect("history")
     return render(
@@ -123,14 +175,15 @@ def track(request, pk):
 
 @login_required
 def history(request):
-    records = list(
-        TrackedBet.objects.filter(owner=request.user).select_related(
-            "snapshot__sportsbook_fixture__game__season__league",
-            "snapshot__sportsbook_fixture__game__home_team",
-            "snapshot__sportsbook_fixture__game__away_team",
-            "snapshot__sportsbook_fixture__sportsbook_region__sportsbook",
-        )
-    )
+    records = list(TrackedBet.objects.filter(owner=request.user))
+    snapshots = OddsSnapshot.objects.select_related(
+        "sportsbook_fixture__game__season__league",
+        "sportsbook_fixture__game__home_team",
+        "sportsbook_fixture__game__away_team",
+        "sportsbook_fixture__sportsbook_region__sportsbook",
+    ).in_bulk([b.snapshot_id for b in records])
+    for bet in records:
+        bet.__dict__["snapshot"] = snapshots.get(bet.snapshot_id)
     summaries = []
     for mode, label in TrackedBet.Mode.choices:
         bets = [r for r in records if r.mode == mode]
@@ -153,26 +206,15 @@ def history(request):
 
 @login_required
 def preferences(request):
-    form = PreferencesForm(request.POST if request.method == "POST" else None, instance=preference(request.user))
+    prefs = preference(request.user)
+    form = PreferencesForm(
+        request.POST if request.method == "POST" else None, instance=prefs, initial={"sportsbook": prefs.sportsbook_id}
+    )
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Preferences saved.")
         return redirect("preferences")
     return render(request, "preferences.html", {"form": form})
-
-
-def performance(request, sport):
-    sport = sport_code(sport)
-    games = (
-        games_with_forecasts(sport)
-        .filter(status="final", start_time__lt=timezone.now(), home_score__isnull=False, away_score__isnull=False)
-        .exclude(home_score=F("away_score"))
-    )
-    metrics = summarize(
-        (g.live[0].home_probability, g.home_score > g.away_score) for g in games.iterator(chunk_size=500) if g.live
-    )
-    run = Backtest.objects.filter(sport=sport).order_by("-created_at").first()
-    return render(request, "performance.html", {"sport": sport, "metrics": metrics, "run": run})
 
 
 @never_cache
@@ -181,7 +223,12 @@ def health(request):
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
             cursor.fetchone()
+        if settings.ACCOUNT_DB != "default":
+            from django.db import connections
+
+            with connections[settings.ACCOUNT_DB].cursor() as private:
+                private.execute("SELECT 1")
     except DatabaseError:
-        logging.getLogger(__name__).exception("Database health check failed")
+        logging.getLogger(__name__).error("Database health check failed")
         return JsonResponse({"status": "unavailable"}, status=503)
     return JsonResponse({"status": "ok"})

@@ -310,6 +310,11 @@ def test_dashboard_detail_and_auth_flow(client):
     assert b"No upcoming" in client.get("/").content
     game = slate("NFL")[-1]
     detail = reverse("game", args=["NFL", game.pk])
+
+    def acknowledge():
+        client.post("/safety/", {"adult": "on", "understand": "on", "region": "DE"})
+
+    acknowledge()
     empty = client.get(detail)
     assert b"Prediction unavailable" in empty.content and b"No moneyline" in empty.content
     assert client.get("/games/MLB/999999/").status_code == 404
@@ -321,7 +326,7 @@ def test_dashboard_detail_and_auth_flow(client):
     second = snapshot(game, "other", "1.75", link="javascript:alert(1)")
     assert b"61.0%" in client.get("/").content
     content = client.get(detail).content
-    for token in [b"61.0%", b"39.0%", b"2.00", b"1.75", b"50.0%", b"+11.00", b"https://example.org/event"]:
+    for token in [b"61.0%", b"39.0%", b"2.00", b"1.75", b"50.0%", b"+11.00", b"+22.00%"]:
         assert token in content
     assert content.count(b"Best price") == 1 and b"javascript:alert" not in content
     target = reverse("track", args=[offer.pk])
@@ -329,6 +334,8 @@ def test_dashboard_detail_and_auth_flow(client):
     assert not TrackedBet.objects.exists()
     user = get_user_model().objects.create_user("test", password="unique-in-test")
     assert client.post("/accounts/login/", {"username": "test", "password": "unique-in-test"}).status_code == 302
+    assert client.get(target).status_code == 302
+    acknowledge()
     assert client.get(target).status_code == 200
     for stake, mode in [(0, "real"), ("10.123", "mock"), (1, "invalid"), (-1, "real")]:
         assert client.post(target, {"stake": stake, "mode": mode}).context["form"].errors
@@ -355,6 +362,7 @@ def test_dashboard_detail_and_auth_flow(client):
     assert client.get("/bets/").status_code == 302
     client.force_login(get_user_model().objects.create_user("someone"))
     assert not client.get("/bets/").context["records"]
+    acknowledge()
     assert b"2.00" in client.get(detail).content
 
 
