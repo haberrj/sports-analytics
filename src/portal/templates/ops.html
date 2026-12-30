@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block title %}Operations{% endblock %}
-{% block content %}<h1>Operations</h1><nav aria-label="Administration"><a href="/admin/auth/user/">Accounts</a><a href="/admin/vault/case/">Requests</a><a href="/admin/portal/flag/">Feature controls</a></nav>
+{% block content %}<h1>Operations</h1><nav aria-label="Administration"><a href="/admin/auth/user/">Accounts</a><a href="/admin/vault/account/">Subscriptions</a><a href="/admin/vault/case/">Requests</a><a href="/admin/portal/flag/">Feature controls</a></nav>
 <h2>Last 30 days and current state</h2><dl class="cards">{% for k,v in stats.items %}<div class="panel"><dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
 <h2>Active alerts</h2>{% for i in incidents %}<p class="notice">{{ i.key }} · {{ i.opened }}</p>{% empty %}None{% endfor %}
 <p>Consenting requests today · {{ today.views|default:0 }} · {{ today.errors|default:0 }} server errors · {{ today.milliseconds|default:0 }} ms total</p>

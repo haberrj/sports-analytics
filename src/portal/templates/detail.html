@@ -3,7 +3,7 @@
 {% block title %}{{ game }}{% endblock %}
 {% block content %}
 <a href="{% url 'games' sport %}">← {{ sport }} games</a>
-<h1>{% badge game.away_team sport %} {{ game.away_team }} @ {% badge game.home_team sport %} {{ game.home_team }}</h1>
+<h1 class="clubs"><span>{% badge game.away_team sport %} {{ game.away_team }}</span> @ <span>{% badge game.home_team sport %} {{ game.home_team }}</span></h1>
 <nav aria-label="Matchup"><a href="{% url 'team' sport game.away_team.slug %}?against={{ game.home_team.slug }}">Head-to-head</a><a href="{% url 'performance' sport %}">Calibration and results</a></nav>
 <p>{{ game.start_time|date:"l, F j, Y · H:i"|default:"Time to be confirmed" }} · {{ game.get_status_display }}
   {% if game.status == 'final' %} · {{ game.away_score|default_if_none:"—" }} – {{ game.home_score|default_if_none:"—" }}{% endif %}

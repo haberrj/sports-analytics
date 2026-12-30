@@ -1,0 +1,283 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Sports Analytics read-only services",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/status/": {
+      "get": {
+        "operationId": "readStatus",
+        "responses": {
+          "200": {
+            "description": "Status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/games/{sport}/": {
+      "get": {
+        "operationId": "readGames",
+        "responses": {
+          "200": {
+            "description": "Games",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Games"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "League unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sport",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NFL",
+                "NHL",
+                "MLB"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/metrics/": {
+      "get": {
+        "operationId": "readMetrics",
+        "responses": {
+          "200": {
+            "description": "Metrics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Metrics"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Sign in as staff"
+          },
+          "403": {
+            "description": "Missing portal.view_job"
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "staffSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessionid"
+      }
+    },
+    "schemas": {
+      "Status": {
+        "type": "object",
+        "required": [
+          "version",
+          "scheduler",
+          "open_incidents",
+          "failures"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "enum": [
+              1
+            ]
+          },
+          "scheduler": {
+            "type": "boolean"
+          },
+          "open_incidents": {
+            "type": "integer"
+          },
+          "failures": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Games": {
+        "type": "object",
+        "required": [
+          "version",
+          "league",
+          "warning",
+          "games"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "enum": [
+              1
+            ]
+          },
+          "league": {
+            "type": "string"
+          },
+          "warning": {
+            "type": "string"
+          },
+          "games": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "home",
+                "away",
+                "start",
+                "home_probability",
+                "generated"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "home": {
+                  "type": "string"
+                },
+                "away": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "home_probability": {
+                  "type": "number",
+                  "nullable": true,
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "generated": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Metrics": {
+        "type": "object",
+        "required": [
+          "version",
+          "scheduler",
+          "open_incidents",
+          "failures",
+          "environment",
+          "accounts",
+          "returning_30d",
+          "active_subscriptions",
+          "payments_30d",
+          "quota_used",
+          "estimated_cost_micros",
+          "queued",
+          "failed_mail",
+          "tickets",
+          "quarantined"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "enum": [
+              1
+            ]
+          },
+          "scheduler": {
+            "type": "boolean"
+          },
+          "open_incidents": {
+            "type": "integer"
+          },
+          "failures": {
+            "type": "integer"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "accounts": {
+            "type": "integer"
+          },
+          "returning_30d": {
+            "type": "integer"
+          },
+          "active_subscriptions": {
+            "type": "integer"
+          },
+          "payments_30d": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "currency",
+                "total_minor"
+              ],
+              "properties": {
+                "currency": {
+                  "type": "string"
+                },
+                "total_minor": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "quota_used": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "estimated_cost_micros": {
+            "type": "integer"
+          },
+          "queued": {
+            "type": "integer"
+          },
+          "failed_mail": {
+            "type": "integer"
+          },
+          "tickets": {
+            "type": "integer"
+          },
+          "quarantined": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

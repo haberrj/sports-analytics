@@ -288,6 +288,36 @@ def field(sport, ordered, groups):
     return [(seeds[0], None), (seeds[3], seeds[4]), (seeds[1], None), (seeds[2], seeds[5])]
 
 
+def playoff_winner(sport, brackets, records, rng):
+    """Simulate the current playoff format given two seeded conference fields."""
+
+    def strength(team):
+        w, losses, t, ot, _ = records[team]
+        # Odds after adding two virtual wins and losses. Avoid certainties for short seasons.
+        return (w + 0.5 * t + 2) / (losses + ot + 0.5 * t + 2)
+
+    def series(a, b, best_of):
+        if b is None:
+            return a
+        p = strength(a) / (strength(a) + strength(b))
+        return a if sum(rng.random() < p for _ in range(best_of)) > best_of // 2 else b
+
+    champions = []
+    for field in brackets:
+        first = {"NFL": 1, "MLB": 3, "NHL": 7}[sport]
+        next_round = [series(a, b, first) for a, b in field]
+        if sport == "NFL":
+            # 1 has a bye, then the best remaining seed faces the worst.
+            seeds = [a for a, _ in field] + [b for _, b in reversed(field) if b]
+            next_round.sort(key=seeds.index)
+            next_round = [next_round[i] for i in [0, 3, 1, 2]]
+        second = {"NFL": 1, "MLB": 5, "NHL": 7}[sport]
+        left = series(*next_round[:2], second)
+        right = series(*next_round[2:], second)
+        champions.append(series(left, right, 1 if sport == "NFL" else 7))
+    return series(*champions, 1 if sport == "NFL" else 7)
+
+
 def standings(request, sport):
     sport = sport_code(sport)
     seasons = Season.objects.filter(league__abbreviation=sport).order_by("-start_date")
@@ -295,7 +325,10 @@ def standings(request, sport):
     if not season:
         return render(request, "standings.html", {"sport": sport})
     clubs = {
-        m.team_id: m for m in TeamSeason.objects.filter(season=season).select_related("team", "division", "conference")
+        m.team_id: m
+        for m in TeamSeason.objects.filter(season=season)
+        .order_by("team__external_id")
+        .select_related("team", "division", "conference")
     }
     groups = defaultdict(lambda: defaultdict(set))
     for k, m in clubs.items():
@@ -330,7 +363,11 @@ def standings(request, sport):
         for group in groups.values():
             yield field(sport, [t for t in ordered if any(t in d for d in group.values())], group)
 
-    draws = 200 if request.GET.get("simulate") and None not in groups else 0
+    fields = list(brackets(table)) if len(groups) == 2 and None not in groups else []
+    # Incomplete membership data can make a club look artificially likely to qualify.
+    complete = len(clubs) == {"MLB": 30, "NFL": 32, "NHL": 32}[sport] and fields and all(fields)
+    draws = 200 if request.GET.get("simulate") and complete else 0
+    titles = Counter()
     chance = Counter()
     seed = (
         int(request.GET.get("seed", "42"))
@@ -344,15 +381,19 @@ def standings(request, sport):
             w, loser = (h, a) if rng.random() < p else (a, h)
             sim[w][0] += 1
             sim[loser][1] += 1
-        for matches in brackets(sim):
+        simulated = list(brackets(sim))
+        titles[playoff_winner(sport, simulated, sim, rng)] += 1
+        for matches in simulated:
             chance.update(t for pair in matches for t in pair if t)
-    matches = (
-        [[(clubs[a], clubs.get(b)) for a, b in pairs] for pairs in brackets(table) if pairs]
-        if None not in groups
-        else []
-    )
+    matches = [[(clubs[a], clubs.get(b)) for a, b in pairs] for pairs in fields] if complete else []
     output = [
-        (clubs[t], table[t], rank(sport, table[t])[0], chance[t] / draws if matches and draws else None)
+        (
+            clubs[t],
+            table[t],
+            rank(sport, table[t])[0],
+            chance[t] / draws if draws else None,
+            titles[t] / draws if draws else None,
+        )
         for t in order(table)
     ]
     return render(

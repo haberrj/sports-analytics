@@ -35,8 +35,12 @@ p{color:var(--muted);max-width:47rem;margin:.7rem 0 1rem}
 .cards .panel{margin:0}
 .empty{grid-column:1/-1;max-width:none;color:var(--muted);border-style:dashed}
 .notice,.errorlist{background:#fff3ce;color:#603e00;border-radius:8px;padding:.7rem 1rem;list-style:none}
-.match{color:var(--ink);text-decoration:none;box-shadow:0 2px 3px #16274805}
-.match:hover{border-color:var(--teal);box-shadow:0 4px 14px #044a4012}
+.matchup{box-shadow:0 2px 3px #16274805}
+.match{color:var(--ink);text-decoration:none;display:block}
+.matchup:has(.match:hover){border-color:var(--teal)}
+.quick{border-top:1px solid var(--line);margin-top:.85rem;padding-top:.85rem;font-size:.86rem}
+.clubs span{display:inline-block}
+.match:hover{color:var(--ink)}
 .line{flex-wrap:nowrap;gap:.55rem}
 .line>b{white-space:nowrap}
 .team{margin:.65rem 0;letter-spacing:-.015em;font-size:1.025rem}

@@ -443,3 +443,61 @@ def test_hosted_billing_signed_delivery_and_cancellation(client, settings, monke
     billing.apply_event(dict(event, id="late"))
     p.refresh_from_db()
     assert not p.paid and p.state == "canceled"
+
+
+def test_api_contracts(client):
+    from pathlib import Path
+
+    from players.models import NFLPlayer, NFLPlayerGameStats
+    from portal import operations
+
+    spec = json.loads(Path(operations.__file__).with_name("openapi.json").read_text())
+
+    def validate(schema, value):
+        if value is None:
+            assert schema.get("nullable")
+            return
+        if schema["type"] == "object":
+            props = schema.get("properties")
+            if props:
+                assert set(value) == set(schema["required"])
+                for key, child in props.items():
+                    validate(child, value[key])
+            else:
+                for v in value.values():
+                    validate(schema["additionalProperties"], v)
+        elif schema["type"] == "array":
+            for item in value:
+                validate(schema["items"], item)
+        else:
+            assert (
+                type(value)
+                in {"integer": (int,), "boolean": (bool,), "number": (float, int), "string": (str,)}[schema["type"]]
+            )
+            assert value in schema.get("enum", [value])
+
+    first = slate("NFL")[0]
+    athlete = NFLPlayer.objects.create(external_id="p", first_name="Sample", last_name="Player", position="QB")
+    NFLPlayerGameStats.objects.create(game=first, player=athlete, team=first.home_team, passing_yards=204)
+    assert b"204" in client.get(f"/players/NFL/nfl/{athlete.pk}/").content
+    member(client, "staff", is_staff=True, is_superuser=True)
+    for path, methods in spec["paths"].items():
+        name = methods["get"]["responses"]["200"]["content"]["application/json"]["schema"]["$ref"].split("/")[-1]
+        response = client.get(path.replace("{sport}", "NFL"))
+        validate(spec["components"]["schemas"][name], response.json())
+        assert response["Cache-Control"] == "private, no-store"
+    assert client.get("/api/v1/games/XYZ/").status_code == 404
+
+
+@pytest.mark.parametrize("league,size,n", [("MLB", 15, 3), ("NFL", 16, 4), ("NHL", 16, 2)])
+def test_tournament_simulations(league, size, n):
+    from random import Random
+
+    fields = []
+    records = {i: [i, 3, 0, 0, 0] for i in range(1, 2 * size + 1)}
+    for offset in [0, size]:
+        teams = list(range(1 + offset, size + 1 + offset))
+        fields.append(sports.field(league, teams, {i: {t for t in teams if t % n == i} for i in range(n)}))
+    winner = sports.playoff_winner(league, fields, records, Random(22))
+    assert winner in [t for pairs in fields for pair in pairs for t in pair]
+    assert winner == sports.playoff_winner(league, fields, records, Random(22))

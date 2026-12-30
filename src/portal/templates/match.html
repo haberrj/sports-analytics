@@ -1,5 +1,5 @@
 {% load display %}
-<a class="panel match" href="{% url 'game' sport game.pk %}">
+<article class="panel matchup"><a class="match" href="{% url 'game' sport game.pk %}">
   <div class="line micro"><span>{{ game.start_time|date:"D, M j · H:i" }}</span><span>{{ game.get_status_display }} ↗</span></div>
   {% with forecast=game.live.0 %}
     <div class="line team"><span><small>Away</small> {% badge game.away_team sport %} {{ game.away_team }}</span>
@@ -11,3 +11,5 @@
     {% else %}<div class="micro muted">Prediction unavailable</div>{% endif %}
   {% endwith %}
 </a>
+{% if game.live %}<details class="quick"><summary>About these probabilities</summary>
+<p>These are model estimates for each side in a decisive game. A 55% chance still leaves a 45% chance of losing. <a href="{% url 'faq' %}">See how prices and uncertainty work</a>.</p></details>{% endif %}</article>
