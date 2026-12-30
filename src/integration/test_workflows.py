@@ -144,6 +144,15 @@ def test_future_week_cannot_change_training_row():
         generate("NFL", 0)
 
 
+def test_undated_final_cannot_enter_later_league_profiles():
+    games = slate("NFL")
+    games[2].start_time = None
+    games[2].save()
+    rows = dataset("NFL", games[5].start_time)
+    assert [row.game.pk for row in rows] == [games[i].pk for i in (1, 3, 4)]
+    assert [row.features["home_points_for_per_game"] for row in rows] == [1, 2, 2]
+
+
 @pytest.mark.parametrize("sport", ["MLB", "NHL"])
 def test_schedule_replays_and_transitions(sport):
     if sport == "MLB":
@@ -190,6 +199,16 @@ def test_schedule_replays_and_transitions(sport):
     assert game.home_score == 4 and game.status == "final"
     if sport == "NHL":
         assert game.finish_type == "overtime"
+    else:
+        # Backfilling an old schedule must preserve the latest team identity.
+        teams[0]["teamName"] = "New"
+        entry.update(gamePk=456, season="2025", gameDate="2025-01-02T18:00:00Z")
+        import_schedule(sport, 2025, payload)
+        teams[0]["teamName"] = "Old"
+        entry.update(gamePk=123, season="2024", gameDate="2024-01-02T18:00:00Z")
+        import_schedule(sport, 2024, payload)
+        assert Team.objects.get(pk=game.home_team_id).name == "New"
+        assert TeamSeason.objects.get(team_id=game.home_team_id, season=game.season).name == "Old"
 
 
 @pytest.mark.parametrize("sport", ["NFL", "NHL", "MLB"])
@@ -242,6 +261,23 @@ def test_match_event_and_preserve_line_movement(sport, client):
         offer = moneylines(game)[0]
         assert [x.decimal_odds for x in offer["history"]] == [Decimal("1.8"), Decimal("2.1"), Decimal("2.2")]
         assert offer["current"] and offer["implied"] == pytest.approx(1 / 2.2)
+        game.start_time += timedelta(days=1)
+        game.save()
+        assert not moneylines(game)[0]["current"]
+        refresh()
+        assert not moneylines(game)[0]["current"]
+        event = api.get_odds_by_tournament.return_value[0]
+        event["startTime"] = game.start_time.isoformat()
+        refresh()
+        assert moneylines(game)[0]["current"]
+        api.get_odds_by_tournament.return_value = []
+        service.ingest(tournament_id=3, sport=sport, bookmaker="sample", sportsbook_slug="sample", country_code="CA")
+        assert moneylines(game)[0]["current"]
+        refresh()
+        assert not moneylines(game)[0]["current"]
+        api.get_odds_by_tournament.return_value = [{**event, "fixtureId": "conflict"}, event]
+        assert refresh().fixtures_unmatched == 1
+        assert moneylines(game)[0]["current"]
         book["suspended"] = True
         refresh()
         assert not moneylines(game)[0]["current"]

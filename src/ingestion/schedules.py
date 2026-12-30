@@ -146,6 +146,14 @@ def import_schedule(sport, year, payload):
                 team, _ = Team.objects.get_or_create(
                     external_id=f"{sport}:{team_id}", defaults={"slug": f"{sport.lower()}-{team_id}", **identity}
                 )
+                # Import order must not roll a renamed franchise back to its old identity.
+                if (
+                    any(getattr(team, k) != v for k, v in identity.items())
+                    and not team.season_memberships.filter(season__start_date__gt=season.start_date).exists()
+                ):
+                    for field, value in identity.items():
+                        setattr(team, field, value)
+                    team.save(update_fields=list(identity))
                 TeamSeason.objects.update_or_create(team=team, season=season, defaults=identity)
                 teams[team_id] = team
             fields[side] = teams[team_id]

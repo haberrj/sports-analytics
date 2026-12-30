@@ -54,6 +54,7 @@ class OddsIngestionService:
             sportsbook_region=sportsbook_region,
             bookmaker=bookmaker,
             sport=sport,
+            tournament_id=tournament_id,
         )
 
         return importer.import_payload(odds_payload)

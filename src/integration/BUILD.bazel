@@ -10,8 +10,10 @@ pytest_test(
         "//src/ingestion/management/commands",
         "//src/predictions/management/commands",
         "//src/predictions/pipeline",
+        "//src/predictions/pipeline:metrics",
         "//src/portal",
         "@pip//django",
         "@pip//pytest",
+        "@pip//requests",
     ],
 )

@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import timedelta
 from decimal import Decimal
 
 from django.db import transaction
@@ -6,6 +7,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from betting.models import ExternalGameMapping, OddsSnapshot, SportsbookFixture, SportsbookRegion
+from betting.services.fixture_matcher import START_TOLERANCE_MINUTES
 from betting.services.market_catalog import MarketCatalog, MarketDefinition
 
 
@@ -39,7 +41,9 @@ class OddsImporter:
         sportsbook_region: SportsbookRegion,
         bookmaker: str,
         sport: str | None = None,
+        tournament_id: int | None = None,
     ) -> None:
+        self.tournament_id = tournament_id
         self.sport = sport
         self.market_catalog: MarketCatalog = market_catalog
         self.sportsbook_region: SportsbookRegion = sportsbook_region
@@ -51,6 +55,7 @@ class OddsImporter:
         unmatched = 0
         created = 0
         existing = 0
+        seen = set()
 
         for fixture_payload in payload:
             fixture_id = fixture_payload["fixtureId"]
@@ -67,12 +72,26 @@ class OddsImporter:
                 continue
 
             matched += 1
+            seen.add(mapping.game_id)
             bookmaker_payload = fixture_payload.get("bookmakerOdds", {}).get(self.bookmaker)
 
+            # Existing mappings persist across postponements. Never renew a
+            # price for the old kickoff until the provider agrees on the date.
+            offered_start = parse_datetime(fixture_payload.get("startTime") or "")
+            scheduled = mapping.game.start_time
             if (
                 not bookmaker_payload
                 or not bookmaker_payload.get("bookmakerIsActive", True)
                 or bookmaker_payload.get("suspended", False)
+                or (
+                    self.sport
+                    and (
+                        scheduled is None
+                        or not offered_start
+                        or timezone.is_naive(offered_start)
+                        or abs(offered_start - scheduled) > timedelta(minutes=START_TOLERANCE_MINUTES)
+                    )
+                )
             ):
                 SportsbookFixture.objects.filter(game=mapping.game, sportsbook_region=self.sportsbook_region).update(
                     active_snapshots=[], checked_at=timezone.now()
@@ -85,6 +104,8 @@ class OddsImporter:
                 defaults={
                     "external_fixture_id": bookmaker_payload.get("bookmakerFixtureId"),
                     "event_url": bookmaker_payload.get("fixturePath"),
+                    "scheduled_start": scheduled,
+                    "tournament_id": self.tournament_id,
                 },
             )
 
@@ -112,6 +133,16 @@ class OddsImporter:
             sportsbook_fixture.active_snapshots = active
             sportsbook_fixture.checked_at = timezone.now()
             sportsbook_fixture.save(update_fields=["active_snapshots", "checked_at"])
+
+        # A successful full tournament response also retires withdrawn events.
+        # Never clear other tournaments or bookmakers, or erase price history.
+        if self.tournament_id is not None and self.sport:
+            SportsbookFixture.objects.filter(
+                sportsbook_region=self.sportsbook_region,
+                tournament_id=self.tournament_id,
+                game__season__league__abbreviation=self.sport,
+                game__status="scheduled",
+            ).exclude(game_id__in=seen).update(active_snapshots=[], checked_at=timezone.now())
 
         return OddsImportResult(
             fixtures_seen=len(payload),

@@ -52,6 +52,7 @@ def moneylines(game, forecast=None, favourite=None):
             game.status == Game.Status.SCHEDULED
             and game.start_time
             and game.start_time > now
+            and (fixture.scheduled_start is None or fixture.scheduled_start == game.start_time)
             and (fixture.active_snapshots is None or quote.pk in fixture.active_snapshots)
             and last_seen >= now - timedelta(minutes=settings.ODDS_FRESH_MINUTES)
         )

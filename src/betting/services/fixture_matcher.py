@@ -6,6 +6,8 @@ from django.utils.dateparse import parse_datetime
 from betting.models import ExternalGameMapping, ExternalTeamMapping
 from games.models import Game
 
+START_TOLERANCE_MINUTES = 30
+
 
 @dataclass(frozen=True)
 class FixtureMatchResult:
@@ -16,7 +18,7 @@ class FixtureMatchResult:
 
 
 class FixtureMatcher:
-    def __init__(self, *, start_time_tolerance_minutes: int = 30) -> None:
+    def __init__(self, *, start_time_tolerance_minutes: int = START_TOLERANCE_MINUTES) -> None:
         self.start_time_tolerance = timedelta(minutes=start_time_tolerance_minutes)
 
     def match_fixture(self, fixture_payload: dict) -> FixtureMatchResult:
@@ -37,7 +39,7 @@ class FixtureMatcher:
 
         start_time = parse_datetime(fixture_payload["startTime"])
 
-        if start_time is None:
+        if start_time is None or start_time.tzinfo is None:
             return FixtureMatchResult(
                 fixture_id=fixture_id,
                 matched=False,
@@ -92,11 +94,13 @@ class FixtureMatcher:
 
         game = matches[0]
 
-        ExternalGameMapping.objects.create(
+        mapping, _ = ExternalGameMapping.objects.get_or_create(
             game=game,
             provider=ExternalGameMapping.Provider.ODDSPAPI,
-            external_fixture_id=fixture_id,
+            defaults={"external_fixture_id": fixture_id},
         )
+        if str(mapping.external_fixture_id) != str(fixture_id):
+            return FixtureMatchResult(fixture_id=fixture_id, matched=False, reason="conflicting_fixture")
 
         return FixtureMatchResult(
             fixture_id=fixture_id,

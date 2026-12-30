@@ -65,6 +65,7 @@ source = ["src"]
 omit = [
     "*/migrations/*",
     "*/tests/*",
+    "src/integration/test_*.py",
     "src/manage.py",
 ]
 

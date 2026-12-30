@@ -63,6 +63,8 @@ class SportsbookFixture(models.Model):
     event_url = models.URLField(max_length=500, null=True, blank=True)
     checked_at = models.DateTimeField(null=True)
     active_snapshots = models.JSONField(null=True)
+    scheduled_start = models.DateTimeField(null=True)
+    tournament_id = models.PositiveBigIntegerField(null=True)
 
     class Meta:
         constraints = [

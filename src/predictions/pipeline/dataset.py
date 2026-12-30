@@ -5,6 +5,8 @@ from heapq import heappop, heappush
 from itertools import groupby
 from zoneinfo import ZoneInfo
 
+from django.db.models import Min
+
 from games.models import Game, Season
 from predictions.nfl.dataset import NFLTrainingDataService
 from predictions.nfl.preprocessing import NFLPreprocessingService
@@ -82,7 +84,18 @@ def nfl_examples(games, as_of):
     # completion invalidates even profiles for teams not involved in that game.
     last_available = None
     profiles = defaultdict(list)
+    # A final with no kickoff is absent from the timeline but can still be in
+    # every team's league-relative aggregates. Fall back to an earlier profile.
+    undated = dict(
+        Game.objects.filter(season__league__abbreviation="NFL", status=Game.Status.FINAL, start_time=None)
+        .values("season_id")
+        .annotate(first_week=Min("week__number"))
+        .values_list("season_id", "first_week")
+    )
     for profile in NFLTeamProfile.objects.select_related("through_week").order_by("through_week__number"):
+        first_unknown = undated.get(profile.season_id)
+        if first_unknown is not None and profile.through_week.number >= first_unknown:
+            continue
         profiles[profile.season_id, profile.team_id].append(profile)
     seasons = list(
         Season.objects.filter(league__abbreviation="NFL").order_by("start_date").values_list("pk", flat=True)
