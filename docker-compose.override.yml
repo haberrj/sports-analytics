@@ -1,5 +1,7 @@
 services:
   web:
+    build:
+      target: development
     command: python src/manage.py runserver 0.0.0.0:8000
     environment:
       DJANGO_PRODUCTION: "false"

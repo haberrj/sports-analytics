@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.12-slim AS runtime
 
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_NO_SYNC=1 PATH="/app/.venv/bin:$PATH"
@@ -15,3 +15,10 @@ RUN DJANGO_SECRET_KEY=build-only python src/manage.py collectstatic --noinput
 USER app
 EXPOSE 8000
 CMD ["gunicorn", "--no-control-socket", "--chdir", "src", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--access-logfile", "-", "--error-logfile", "-"]
+
+FROM runtime AS development
+USER root
+RUN uv sync --frozen
+USER app
+
+FROM runtime AS production

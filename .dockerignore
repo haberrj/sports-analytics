@@ -7,3 +7,8 @@ __pycache__
 .ruff_cache
 .env
 postgres_data
+bazel-*
+staticfiles
+data
+.env.*
+*.sqlite3
