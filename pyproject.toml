@@ -20,6 +20,10 @@ dependencies = [
     "gunicorn>=26,<27",
     "whitenoise>=6.8,<7",
     "requests>=2.32",
+    "cryptography>=46",
+    "pyotp>=2.9,<3",
+    "defusedxml>=0.7",
+    "stripe>=13,<16",
 ]
 
 [dependency-groups]

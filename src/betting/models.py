@@ -1,10 +1,9 @@
-from decimal import ROUND_HALF_UP, Decimal
-
-from django.conf import settings
 from django.db import models
 
 from games.models import Game
 from teams.models import Team
+from vault.models import Preferences as Preferences
+from vault.models import TrackedBet as TrackedBet
 
 
 class Sportsbook(models.Model):
@@ -156,61 +155,6 @@ class ExternalTeamMapping(models.Model):
 
     def __str__(self):
         return f"{self.provider}: {self.external_team_id} -> {self.team}"
-
-
-class Preferences(models.Model):
-    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    odds_format = models.CharField(
-        max_length=10, choices=[("decimal", "Decimal"), ("american", "American")], default="decimal"
-    )
-    sportsbook = models.ForeignKey(Sportsbook, on_delete=models.SET_NULL, null=True, blank=True)
-
-
-class TrackedBet(models.Model):
-    class Mode(models.TextChoices):
-        MOCK = "mock", "Mock"
-        REAL = "real", "Real"
-
-    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    snapshot = models.ForeignKey(OddsSnapshot, on_delete=models.PROTECT)
-    stake = models.DecimalField(max_digits=10, decimal_places=2)
-    price = models.DecimalField(max_digits=8, decimal_places=4)
-    mode = models.CharField(max_length=4, choices=Mode.choices)
-    recorded_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["-recorded_at", "-pk"]
-        constraints = [
-            models.CheckConstraint(
-                condition=models.Q(stake__gt=0, price__gt=1, mode__in=["mock", "real"]), name="valid_bet_terms"
-            )
-        ]
-
-    @property
-    def result(self):
-        game = self.snapshot.sportsbook_fixture.game
-        if game.status == Game.Status.CANCELLED:
-            return "void"
-        if game.status != Game.Status.FINAL or None in (game.home_score, game.away_score):
-            return "pending"
-        if game.home_score == game.away_score:
-            return "void"
-        home_won = game.home_score > game.away_score
-        return "won" if home_won == (self.snapshot.side == OddsSnapshot.Side.HOME) else "lost"
-
-    @property
-    def payout(self):
-        if self.result == "pending":
-            return None
-        if self.result == "void":
-            return self.stake
-        if self.result == "lost":
-            return Decimal("0.00")
-        return (self.stake * self.price).quantize(Decimal(".01"), rounding=ROUND_HALF_UP)
-
-    @property
-    def profit(self):
-        return None if self.payout is None else self.payout - self.stake
 
 
 class FeedStatus(models.Model):

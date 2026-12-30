@@ -12,6 +12,13 @@ def pytest_test(name, srcs = [], deps = [], **kwargs):
         "//src/predictions",
         "//src/stats",
         "//src/teams",
+        "//src/teams/migrations",
+        "//src/games/migrations",
+        "//src/players/migrations",
+        "//src/stats/migrations",
+        "//src/predictions/migrations",
+        "//src/ingestion/migrations",
+        "//src/betting/migrations",
         "@pip//psycopg",
     ]
 

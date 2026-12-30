@@ -10,10 +10,13 @@ manifest:
     annotated_types: annotated_types
     asgiref: asgiref
     certifi: certifi
+    cffi: cffi
     charset_normalizer: charset_normalizer
     colorlog: colorlog
     coverage: coverage
+    cryptography: cryptography
     dateutil: python_dateutil
+    defusedxml: defusedxml
     django: django
     dotenv: python_dotenv
     greenlet: greenlet
@@ -35,10 +38,12 @@ manifest:
     psycopg: psycopg
     psycopg_binary: psycopg_binary
     py: pytest
+    pycparser: pycparser
     pydantic: pydantic
     pydantic_core: pydantic_core
     pydantic_settings: pydantic_settings
     pygments: pygments
+    pyotp: pyotp
     pytest: pytest
     pytest_cov: pytest_cov
     pytest_django: pytest_django
@@ -49,6 +54,7 @@ manifest:
     sklearn: scikit_learn
     sqlalchemy: sqlalchemy
     sqlparse: sqlparse
+    stripe: stripe
     threadpoolctl: threadpoolctl
     tqdm: tqdm
     typing_extensions: typing_extensions
@@ -59,4 +65,4 @@ manifest:
     yaml: pyyaml
   pip_repository:
     name: pip
-integrity: 2be7aaba68c38974d561a212ffb129a2009d52cedac2048285259b3ce65f5366
+integrity: f778e35009d415f4fdc7dad44eafa01332f4931035b64c00a4ef5e254726b405

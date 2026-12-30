@@ -10,8 +10,11 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import json
 import os
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -40,6 +43,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "betting",
     "portal",
+    "vault",
     "fantasy",
     "games",
     "players",
@@ -145,8 +149,6 @@ ODDS_FRESH_MINUTES = int(os.getenv("ODDS_FRESH_MINUTES", "60"))
 STATIC_ROOT = BASE_DIR.parent / "staticfiles"
 
 if os.getenv("DJANGO_PRODUCTION") == "true":
-    from django.core.exceptions import ImproperlyConfigured
-
     ALLOWED_HOSTS = [host.strip() for host in os.environ["ALLOWED_HOSTS"].split(",") if host.strip()]
     if DEBUG or not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS or len(SECRET_KEY) < 50:
         raise ImproperlyConfigured("Production requires explicit hosts, a strong secret key and DEBUG off.")
@@ -160,8 +162,87 @@ if os.getenv("DJANGO_PRODUCTION") == "true":
     LOGGING = {
         "version": 1,
         "disable_existing_loggers": False,
-        "handlers": {"stderr": {"class": "logging.StreamHandler"}},
+        "handlers": {"stderr": {"class": "logging.StreamHandler"}, "discard": {"class": "logging.NullHandler"}},
         "loggers": {
-            name: {"handlers": ["stderr"], "level": "WARNING", "propagate": False} for name in ("django", "portal")
+            # Boundary records route names and status. Default exception logs contain request URLs.
+            "django": {"handlers": ["discard"], "propagate": False},
+            "portal": {"handlers": ["stderr"], "level": "INFO", "propagate": False},
         },
     }
+
+
+PRODUCTION = os.getenv("DJANGO_PRODUCTION") == "true"
+ENVIRONMENT = os.getenv("ENVIRONMENT", "production" if PRODUCTION else "development")
+ACCOUNT_DB = "accounts" if os.getenv("ACCOUNT_DB_HOST") else "default"
+DATA_KEYS = [k.strip() for k in os.getenv("DATA_KEYS", "").split(",") if k.strip()]
+if ACCOUNT_DB == "accounts":
+    DATABASES["accounts"] = {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ["ACCOUNT_DB_NAME"],
+        "USER": os.environ["ACCOUNT_DB_USER"],
+        "PASSWORD": os.environ["ACCOUNT_DB_PASSWORD"],
+        "HOST": os.environ["ACCOUNT_DB_HOST"],
+        "PORT": os.getenv("ACCOUNT_DB_PORT", "5432"),
+    }
+    if DATABASES["accounts"]["USER"] == DATABASES["default"]["USER"]:
+        raise ImproperlyConfigured("Use a separate account role")
+DATABASE_ROUTERS = ["vault.router.Accounts"]
+for database in DATABASES.values():
+    database["OPTIONS"] = {"sslmode": os.getenv("PGSSLMODE", "verify-full" if PRODUCTION else "prefer")}
+    if os.getenv("PGSSLROOTCERT"):
+        database["OPTIONS"]["sslrootcert"] = os.environ["PGSSLROOTCERT"]
+if PRODUCTION and (not DATA_KEYS or ACCOUNT_DB == "default" or os.getenv("PGSSLMODE", "verify-full") != "verify-full"):
+    raise ImproperlyConfigured("Production requires a separate account database, data keys and verified TLS")
+
+PUBLIC_URL = os.getenv("PUBLIC_URL", "http://localhost:8001").rstrip("/")
+LEGAL_READY = os.getenv("LEGAL_READY") == "true"
+REGIONS = os.getenv("APPROVED_REGIONS", "" if PRODUCTION else "DE,CA").split(",")
+FEATURES = json.loads(os.getenv("FEATURES", "{}"))
+FEEDS = json.loads(os.getenv("SPORTS_FEEDS", "[]"))
+BOOKS = json.loads(os.getenv("BOOKMAKERS", "[]"))
+LEAGUES = [s.strip().upper() for s in os.getenv("ENABLED_LEAGUES", "NFL,MLB,NHL").split(",") if s.strip()]
+if any(s not in PRODUCTION_MODELS for s in LEAGUES):
+    raise ImproperlyConfigured("Unsupported league")
+TOURNAMENTS = json.loads(os.getenv("TOURNAMENTS", "{}"))
+LOGOS = json.loads(os.getenv("TEAM_LOGOS", "{}"))
+SCHEDULE_MINUTES = int(os.getenv("SCHEDULE_MINUTES", "60"))
+ODDS_MINUTES = int(os.getenv("ODDS_MINUTES", "30"))
+ODDS_DAILY_LIMIT = int(os.getenv("ODDS_DAILY_LIMIT", "0"))
+BACKFILL_YEARS = int(os.getenv("BACKFILL_YEARS", "2"))
+LLM_CONFIG = json.loads(os.getenv("CONTEXT_PROVIDER", "{}"))
+AD_CONFIG = json.loads(os.getenv("CONTEXT_AD", "{}"))
+PLANS = json.loads(os.getenv("SUBSCRIPTION_PLANS", "{}"))
+COMPANY = json.loads(os.getenv("OPERATOR", "{}"))
+EMAIL_BACKEND = os.getenv(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.smtp.EmailBackend" if PRODUCTION else "django.core.mail.backends.locmem.EmailBackend",
+)
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "noreply@example.invalid")
+EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 15
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_AGE = 604800
+PASSWORD_RESET_TIMEOUT = 3600
+SECURE_REFERRER_POLICY = "no-referrer"
+MIDDLEWARE.insert(1, "portal.guard.Boundary")
+MIDDLEWARE.insert(
+    MIDDLEWARE.index("django.contrib.auth.middleware.AuthenticationMiddleware") + 1, "portal.guard.Identity"
+)
+
+if PRODUCTION:
+    from cryptography.fernet import Fernet
+
+    for key in DATA_KEYS:
+        Fernet(key)
+    if LEGAL_READY and (
+        not PUBLIC_URL.startswith("https://")
+        or not all(
+            COMPANY.get(k)
+            for k in ("name", "address", "contact", "disclosures", "processors", "retention", "terms", "refunds")
+        )
+    ):
+        raise ImproperlyConfigured("Require HTTPS origin and reviewed operator notices")

@@ -1,0 +1,9 @@
+load("@rules_python//python:defs.bzl", "py_library")
+
+py_library(
+    name = "vault",
+    srcs = glob(["**/*.py"]),
+    imports = [".."],
+    visibility = ["//src:__subpackages__"],
+    deps = ["@pip//django", "@pip//cryptography", "@pip//pyotp", "@pip//stripe"],
+)
