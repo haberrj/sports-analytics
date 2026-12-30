@@ -1,0 +1,367 @@
+{
+  "model": "forest",
+  "version": "team-v1.0",
+  "metrics": {
+    "v1": {
+      "games": 285,
+      "accuracy": 0.6175438596491228,
+      "brier": 0.2376456904711706,
+      "log_loss": 0.6682590214700304,
+      "ece": 0.07567044082918908,
+      "bins": [
+        {
+          "lower_bound": 0.2,
+          "upper_bound": 0.3,
+          "mean_predicted_probability": 0.2867739098835504,
+          "observed_frequency": 0.25,
+          "count": 4
+        },
+        {
+          "lower_bound": 0.3,
+          "upper_bound": 0.4,
+          "mean_predicted_probability": 0.35999975755891006,
+          "observed_frequency": 0.5121951219512195,
+          "count": 41
+        },
+        {
+          "lower_bound": 0.4,
+          "upper_bound": 0.5,
+          "mean_predicted_probability": 0.4487647678463805,
+          "observed_frequency": 0.40540540540540543,
+          "count": 74
+        },
+        {
+          "lower_bound": 0.5,
+          "upper_bound": 0.6,
+          "mean_predicted_probability": 0.5497566348025326,
+          "observed_frequency": 0.6716417910447762,
+          "count": 67
+        },
+        {
+          "lower_bound": 0.6,
+          "upper_bound": 0.7,
+          "mean_predicted_probability": 0.6470123929277704,
+          "observed_frequency": 0.6461538461538462,
+          "count": 65
+        },
+        {
+          "lower_bound": 0.7,
+          "upper_bound": 0.8,
+          "mean_predicted_probability": 0.752081200636378,
+          "observed_frequency": 0.6451612903225806,
+          "count": 31
+        },
+        {
+          "lower_bound": 0.8,
+          "upper_bound": 0.9,
+          "mean_predicted_probability": 0.811249669268245,
+          "observed_frequency": 0.6666666666666666,
+          "count": 3
+        }
+      ]
+    },
+    "61_rest": {
+      "games": 285,
+      "accuracy": 0.5719298245614035,
+      "brier": 0.2390019603362149,
+      "log_loss": 0.6704951804341722,
+      "ece": 0.0665246352461998,
+      "bins": [
+        {
+          "lower_bound": 0.2,
+          "upper_bound": 0.3,
+          "mean_predicted_probability": 0.2941160111050935,
+          "observed_frequency": 0.3333333333333333,
+          "count": 3
+        },
+        {
+          "lower_bound": 0.3,
+          "upper_bound": 0.4,
+          "mean_predicted_probability": 0.36413860584843016,
+          "observed_frequency": 0.42857142857142855,
+          "count": 35
+        },
+        {
+          "lower_bound": 0.4,
+          "upper_bound": 0.5,
+          "mean_predicted_probability": 0.450705864784127,
+          "observed_frequency": 0.527027027027027,
+          "count": 74
+        },
+        {
+          "lower_bound": 0.5,
+          "upper_bound": 0.6,
+          "mean_predicted_probability": 0.5458531219794893,
+          "observed_frequency": 0.6056338028169014,
+          "count": 71
+        },
+        {
+          "lower_bound": 0.6,
+          "upper_bound": 0.7,
+          "mean_predicted_probability": 0.6457379241089225,
+          "observed_frequency": 0.5454545454545454,
+          "count": 66
+        },
+        {
+          "lower_bound": 0.7,
+          "upper_bound": 0.8,
+          "mean_predicted_probability": 0.7478938070400684,
+          "observed_frequency": 0.75,
+          "count": 36
+        }
+      ]
+    },
+    "62_injuries": {
+      "games": 285,
+      "accuracy": 0.6140350877192983,
+      "brier": 0.23509976866645144,
+      "log_loss": 0.6629482456900544,
+      "ece": 0.031120890426460893,
+      "bins": [
+        {
+          "lower_bound": 0.2,
+          "upper_bound": 0.3,
+          "mean_predicted_probability": 0.28748999308899365,
+          "observed_frequency": 0.3333333333333333,
+          "count": 6
+        },
+        {
+          "lower_bound": 0.3,
+          "upper_bound": 0.4,
+          "mean_predicted_probability": 0.3612020706901882,
+          "observed_frequency": 0.42424242424242425,
+          "count": 33
+        },
+        {
+          "lower_bound": 0.4,
+          "upper_bound": 0.5,
+          "mean_predicted_probability": 0.4525610703733135,
+          "observed_frequency": 0.4567901234567901,
+          "count": 81
+        },
+        {
+          "lower_bound": 0.5,
+          "upper_bound": 0.6,
+          "mean_predicted_probability": 0.5521563435922477,
+          "observed_frequency": 0.6111111111111112,
+          "count": 72
+        },
+        {
+          "lower_bound": 0.6,
+          "upper_bound": 0.7,
+          "mean_predicted_probability": 0.656125288042133,
+          "observed_frequency": 0.6666666666666666,
+          "count": 60
+        },
+        {
+          "lower_bound": 0.7,
+          "upper_bound": 0.8,
+          "mean_predicted_probability": 0.7530519503117996,
+          "observed_frequency": 0.71875,
+          "count": 32
+        },
+        {
+          "lower_bound": 0.8,
+          "upper_bound": 0.9,
+          "mean_predicted_probability": 0.803379625717849,
+          "observed_frequency": 1.0,
+          "count": 1
+        }
+      ]
+    },
+    "63_projected_qb": {
+      "games": 285,
+      "accuracy": 0.5894736842105263,
+      "brier": 0.24178252515980467,
+      "log_loss": 0.676577120071646,
+      "ece": 0.05474717068601682,
+      "bins": [
+        {
+          "lower_bound": 0.2,
+          "upper_bound": 0.3,
+          "mean_predicted_probability": 0.27668082585235904,
+          "observed_frequency": 0.4,
+          "count": 5
+        },
+        {
+          "lower_bound": 0.3,
+          "upper_bound": 0.4,
+          "mean_predicted_probability": 0.3566687892441507,
+          "observed_frequency": 0.46808510638297873,
+          "count": 47
+        },
+        {
+          "lower_bound": 0.4,
+          "upper_bound": 0.5,
+          "mean_predicted_probability": 0.45906144574736335,
+          "observed_frequency": 0.47761194029850745,
+          "count": 67
+        },
+        {
+          "lower_bound": 0.5,
+          "upper_bound": 0.6,
+          "mean_predicted_probability": 0.5484421163921864,
+          "observed_frequency": 0.6119402985074627,
+          "count": 67
+        },
+        {
+          "lower_bound": 0.6,
+          "upper_bound": 0.7,
+          "mean_predicted_probability": 0.6435664059437183,
+          "observed_frequency": 0.631578947368421,
+          "count": 57
+        },
+        {
+          "lower_bound": 0.7,
+          "upper_bound": 0.8,
+          "mean_predicted_probability": 0.743830024511299,
+          "observed_frequency": 0.6486486486486487,
+          "count": 37
+        },
+        {
+          "lower_bound": 0.8,
+          "upper_bound": 0.9,
+          "mean_predicted_probability": 0.8095046973783001,
+          "observed_frequency": 0.8,
+          "count": 5
+        }
+      ]
+    },
+    "64_venue": {
+      "games": 285,
+      "accuracy": 0.5894736842105263,
+      "brier": 0.2409480760422843,
+      "log_loss": 0.6753056250770828,
+      "ece": 0.05376669955636498,
+      "bins": [
+        {
+          "lower_bound": 0.2,
+          "upper_bound": 0.3,
+          "mean_predicted_probability": 0.2747503771794191,
+          "observed_frequency": 0.4,
+          "count": 5
+        },
+        {
+          "lower_bound": 0.3,
+          "upper_bound": 0.4,
+          "mean_predicted_probability": 0.36640387338666613,
+          "observed_frequency": 0.34615384615384615,
+          "count": 26
+        },
+        {
+          "lower_bound": 0.4,
+          "upper_bound": 0.5,
+          "mean_predicted_probability": 0.451873010218968,
+          "observed_frequency": 0.5125,
+          "count": 80
+        },
+        {
+          "lower_bound": 0.5,
+          "upper_bound": 0.6,
+          "mean_predicted_probability": 0.5504144077048593,
+          "observed_frequency": 0.569620253164557,
+          "count": 79
+        },
+        {
+          "lower_bound": 0.6,
+          "upper_bound": 0.7,
+          "mean_predicted_probability": 0.6461771546353501,
+          "observed_frequency": 0.6949152542372882,
+          "count": 59
+        },
+        {
+          "lower_bound": 0.7,
+          "upper_bound": 0.8,
+          "mean_predicted_probability": 0.7517494915212969,
+          "observed_frequency": 0.6176470588235294,
+          "count": 34
+        },
+        {
+          "lower_bound": 0.8,
+          "upper_bound": 0.9,
+          "mean_predicted_probability": 0.815845505314662,
+          "observed_frequency": 1.0,
+          "count": 2
+        }
+      ]
+    },
+    "66_simulation": {
+      "games": 285,
+      "accuracy": 0.6105263157894737,
+      "brier": 0.24581329991578948,
+      "log_loss": 0.6920466295916841,
+      "ece": 0.06997557894736842,
+      "bins": [
+        {
+          "lower_bound": 0.1,
+          "upper_bound": 0.2,
+          "mean_predicted_probability": 0.17548666666666668,
+          "observed_frequency": 0.6666666666666666,
+          "count": 3
+        },
+        {
+          "lower_bound": 0.2,
+          "upper_bound": 0.3,
+          "mean_predicted_probability": 0.26391882352941176,
+          "observed_frequency": 0.47058823529411764,
+          "count": 17
+        },
+        {
+          "lower_bound": 0.3,
+          "upper_bound": 0.4,
+          "mean_predicted_probability": 0.34885,
+          "observed_frequency": 0.42857142857142855,
+          "count": 14
+        },
+        {
+          "lower_bound": 0.4,
+          "upper_bound": 0.5,
+          "mean_predicted_probability": 0.45135358490566035,
+          "observed_frequency": 0.39622641509433965,
+          "count": 53
+        },
+        {
+          "lower_bound": 0.5,
+          "upper_bound": 0.6,
+          "mean_predicted_probability": 0.553853870967742,
+          "observed_frequency": 0.5483870967741935,
+          "count": 62
+        },
+        {
+          "lower_bound": 0.6,
+          "upper_bound": 0.7,
+          "mean_predicted_probability": 0.643235890410959,
+          "observed_frequency": 0.6712328767123288,
+          "count": 73
+        },
+        {
+          "lower_bound": 0.7,
+          "upper_bound": 0.8,
+          "mean_predicted_probability": 0.744091891891892,
+          "observed_frequency": 0.5945945945945946,
+          "count": 37
+        },
+        {
+          "lower_bound": 0.8,
+          "upper_bound": 0.9,
+          "mean_predicted_probability": 0.8378083333333333,
+          "observed_frequency": 0.75,
+          "count": 24
+        },
+        {
+          "lower_bound": 0.9,
+          "upper_bound": 1.0,
+          "mean_predicted_probability": 0.94838,
+          "observed_frequency": 0.5,
+          "count": 2
+        }
+      ]
+    }
+  },
+  "65_margin": {
+    "mae": 10.987067355572787,
+    "rmse": 14.119557003867943,
+    "zero_margin_mae": 11.294736842105262,
+    "bias": -0.6541065163758569
+  }
+}

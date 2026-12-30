@@ -1,0 +1,1217 @@
+{
+  "NFL-2022": {
+    "start": "2022-07-01T00:00:00+00:00",
+    "end": "2023-07-01T00:00:00+00:00",
+    "version": "team-v1.0",
+    "features": [
+      "away_defensive_qb_hits_per_game",
+      "away_defensive_sacks_per_game",
+      "away_defensive_tackles_for_loss_per_game",
+      "away_defensive_turnovers_forced_per_game",
+      "away_field_goal_percentage",
+      "away_field_goals_made_per_game",
+      "away_first_downs_per_game",
+      "away_fourth_down_conversion_rate",
+      "away_offensive_turnovers_per_game",
+      "away_opponent_pass_attempts_per_game",
+      "away_opponent_rush_attempts_per_game",
+      "away_pass_air_yards_per_attempt",
+      "away_pass_attempts_per_game",
+      "away_pass_completion_percentage",
+      "away_pass_cpoe",
+      "away_pass_defense_yards_per_attempt",
+      "away_pass_defense_yards_per_attempt_strength",
+      "away_pass_defense_yards_per_game",
+      "away_pass_defense_yards_per_game_strength",
+      "away_pass_epa_per_attempt",
+      "away_pass_offense_epa_per_game",
+      "away_pass_offense_epa_per_game_strength",
+      "away_pass_offense_yards_per_attempt",
+      "away_pass_offense_yards_per_attempt_strength",
+      "away_pass_offense_yards_per_game",
+      "away_pass_offense_yards_per_game_strength",
+      "away_pass_yards_after_catch_per_completion",
+      "away_penalties_per_game",
+      "away_penalty_yards_per_game",
+      "away_point_differential_per_game",
+      "away_points_allowed_per_game",
+      "away_points_for_per_game",
+      "away_rush_attempts_per_game",
+      "away_rush_defense_yards_per_attempt",
+      "away_rush_defense_yards_per_attempt_strength",
+      "away_rush_defense_yards_per_game",
+      "away_rush_defense_yards_per_game_strength",
+      "away_rush_epa_per_attempt",
+      "away_rush_offense_epa_per_game",
+      "away_rush_offense_epa_per_game_strength",
+      "away_rush_offense_yards_per_attempt",
+      "away_rush_offense_yards_per_attempt_strength",
+      "away_rush_offense_yards_per_game",
+      "away_rush_offense_yards_per_game_strength",
+      "away_sacks_allowed_per_game",
+      "away_third_down_conversion_rate",
+      "away_turnover_differential_per_game",
+      "home_defensive_qb_hits_per_game",
+      "home_defensive_sacks_per_game",
+      "home_defensive_tackles_for_loss_per_game",
+      "home_defensive_turnovers_forced_per_game",
+      "home_field_goal_percentage",
+      "home_field_goals_made_per_game",
+      "home_first_downs_per_game",
+      "home_fourth_down_conversion_rate",
+      "home_offensive_turnovers_per_game",
+      "home_opponent_pass_attempts_per_game",
+      "home_opponent_rush_attempts_per_game",
+      "home_pass_air_yards_per_attempt",
+      "home_pass_attempts_per_game",
+      "home_pass_completion_percentage",
+      "home_pass_cpoe",
+      "home_pass_defense_yards_per_attempt",
+      "home_pass_defense_yards_per_attempt_strength",
+      "home_pass_defense_yards_per_game",
+      "home_pass_defense_yards_per_game_strength",
+      "home_pass_epa_per_attempt",
+      "home_pass_offense_epa_per_game",
+      "home_pass_offense_epa_per_game_strength",
+      "home_pass_offense_yards_per_attempt",
+      "home_pass_offense_yards_per_attempt_strength",
+      "home_pass_offense_yards_per_game",
+      "home_pass_offense_yards_per_game_strength",
+      "home_pass_yards_after_catch_per_completion",
+      "home_penalties_per_game",
+      "home_penalty_yards_per_game",
+      "home_point_differential_per_game",
+      "home_points_allowed_per_game",
+      "home_points_for_per_game",
+      "home_rush_attempts_per_game",
+      "home_rush_defense_yards_per_attempt",
+      "home_rush_defense_yards_per_attempt_strength",
+      "home_rush_defense_yards_per_game",
+      "home_rush_defense_yards_per_game_strength",
+      "home_rush_epa_per_attempt",
+      "home_rush_offense_epa_per_game",
+      "home_rush_offense_epa_per_game_strength",
+      "home_rush_offense_yards_per_attempt",
+      "home_rush_offense_yards_per_attempt_strength",
+      "home_rush_offense_yards_per_game",
+      "home_rush_offense_yards_per_game_strength",
+      "home_sacks_allowed_per_game",
+      "home_third_down_conversion_rate",
+      "home_turnover_differential_per_game",
+      "neutral_site"
+    ],
+    "seed": 42,
+    "period_count": 22,
+    "metrics": {
+      "logistic": {
+        "games": 282,
+        "accuracy": 0.6099290780141844,
+        "brier": 0.23362171717152522,
+        "log_loss": 0.6598886105191414,
+        "ece": 0.033444071164264365,
+        "bins": [
+          {
+            "lower_bound": 0.1,
+            "upper_bound": 0.2,
+            "mean_predicted_probability": 0.17311936244348125,
+            "observed_frequency": 1.0,
+            "count": 1
+          },
+          {
+            "lower_bound": 0.2,
+            "upper_bound": 0.3,
+            "mean_predicted_probability": 0.25813706791107927,
+            "observed_frequency": 0.2857142857142857,
+            "count": 7
+          },
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.3615508603286615,
+            "observed_frequency": 0.40625,
+            "count": 32
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.4508028173920163,
+            "observed_frequency": 0.46875,
+            "count": 64
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.547756038622543,
+            "observed_frequency": 0.5747126436781609,
+            "count": 87
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.6474019702524626,
+            "observed_frequency": 0.6896551724137931,
+            "count": 58
+          },
+          {
+            "lower_bound": 0.7,
+            "upper_bound": 0.8,
+            "mean_predicted_probability": 0.7405559401768051,
+            "observed_frequency": 0.7037037037037037,
+            "count": 27
+          },
+          {
+            "lower_bound": 0.8,
+            "upper_bound": 0.9,
+            "mean_predicted_probability": 0.840232333296688,
+            "observed_frequency": 0.8333333333333334,
+            "count": 6
+          }
+        ]
+      },
+      "forest": {
+        "games": 282,
+        "accuracy": 0.6028368794326241,
+        "brier": 0.23252778818408287,
+        "log_loss": 0.6580957059599355,
+        "ece": 0.03864491398031395,
+        "bins": [
+          {
+            "lower_bound": 0.2,
+            "upper_bound": 0.3,
+            "mean_predicted_probability": 0.26076046883268317,
+            "observed_frequency": 0.6,
+            "count": 5
+          },
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.36227092553943474,
+            "observed_frequency": 0.4,
+            "count": 25
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.449822765212068,
+            "observed_frequency": 0.46153846153846156,
+            "count": 78
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.5473063948131545,
+            "observed_frequency": 0.550561797752809,
+            "count": 89
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.6447957924479643,
+            "observed_frequency": 0.7213114754098361,
+            "count": 61
+          },
+          {
+            "lower_bound": 0.7,
+            "upper_bound": 0.8,
+            "mean_predicted_probability": 0.7449083504494737,
+            "observed_frequency": 0.8,
+            "count": 20
+          },
+          {
+            "lower_bound": 0.8,
+            "upper_bound": 0.9,
+            "mean_predicted_probability": 0.8213990995812889,
+            "observed_frequency": 0.5,
+            "count": 4
+          }
+        ]
+      },
+      "xgboost": {
+        "games": 282,
+        "accuracy": 0.6205673758865248,
+        "brier": 0.2335734971848959,
+        "log_loss": 0.6597987614331182,
+        "ece": 0.03767887444783609,
+        "bins": [
+          {
+            "lower_bound": 0.2,
+            "upper_bound": 0.3,
+            "mean_predicted_probability": 0.2885875329375267,
+            "observed_frequency": 0.5,
+            "count": 4
+          },
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.3595856902274219,
+            "observed_frequency": 0.36363636363636365,
+            "count": 22
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.4548412338755597,
+            "observed_frequency": 0.4482758620689655,
+            "count": 87
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.5534934045338049,
+            "observed_frequency": 0.5975609756097561,
+            "count": 82
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.6403599901804848,
+            "observed_frequency": 0.6984126984126984,
+            "count": 63
+          },
+          {
+            "lower_bound": 0.7,
+            "upper_bound": 0.8,
+            "mean_predicted_probability": 0.737451415994893,
+            "observed_frequency": 0.782608695652174,
+            "count": 23
+          },
+          {
+            "lower_bound": 0.8,
+            "upper_bound": 0.9,
+            "mean_predicted_probability": 0.8100116848945618,
+            "observed_frequency": 0.0,
+            "count": 1
+          }
+        ]
+      }
+    },
+    "selected": "forest"
+  },
+  "NFL-2023": {
+    "start": "2023-07-01T00:00:00+00:00",
+    "end": "2024-07-01T00:00:00+00:00",
+    "version": "team-v1.0",
+    "features": [
+      "away_defensive_qb_hits_per_game",
+      "away_defensive_sacks_per_game",
+      "away_defensive_tackles_for_loss_per_game",
+      "away_defensive_turnovers_forced_per_game",
+      "away_field_goal_percentage",
+      "away_field_goals_made_per_game",
+      "away_first_downs_per_game",
+      "away_fourth_down_conversion_rate",
+      "away_offensive_turnovers_per_game",
+      "away_opponent_pass_attempts_per_game",
+      "away_opponent_rush_attempts_per_game",
+      "away_pass_air_yards_per_attempt",
+      "away_pass_attempts_per_game",
+      "away_pass_completion_percentage",
+      "away_pass_cpoe",
+      "away_pass_defense_yards_per_attempt",
+      "away_pass_defense_yards_per_attempt_strength",
+      "away_pass_defense_yards_per_game",
+      "away_pass_defense_yards_per_game_strength",
+      "away_pass_epa_per_attempt",
+      "away_pass_offense_epa_per_game",
+      "away_pass_offense_epa_per_game_strength",
+      "away_pass_offense_yards_per_attempt",
+      "away_pass_offense_yards_per_attempt_strength",
+      "away_pass_offense_yards_per_game",
+      "away_pass_offense_yards_per_game_strength",
+      "away_pass_yards_after_catch_per_completion",
+      "away_penalties_per_game",
+      "away_penalty_yards_per_game",
+      "away_point_differential_per_game",
+      "away_points_allowed_per_game",
+      "away_points_for_per_game",
+      "away_rush_attempts_per_game",
+      "away_rush_defense_yards_per_attempt",
+      "away_rush_defense_yards_per_attempt_strength",
+      "away_rush_defense_yards_per_game",
+      "away_rush_defense_yards_per_game_strength",
+      "away_rush_epa_per_attempt",
+      "away_rush_offense_epa_per_game",
+      "away_rush_offense_epa_per_game_strength",
+      "away_rush_offense_yards_per_attempt",
+      "away_rush_offense_yards_per_attempt_strength",
+      "away_rush_offense_yards_per_game",
+      "away_rush_offense_yards_per_game_strength",
+      "away_sacks_allowed_per_game",
+      "away_third_down_conversion_rate",
+      "away_turnover_differential_per_game",
+      "home_defensive_qb_hits_per_game",
+      "home_defensive_sacks_per_game",
+      "home_defensive_tackles_for_loss_per_game",
+      "home_defensive_turnovers_forced_per_game",
+      "home_field_goal_percentage",
+      "home_field_goals_made_per_game",
+      "home_first_downs_per_game",
+      "home_fourth_down_conversion_rate",
+      "home_offensive_turnovers_per_game",
+      "home_opponent_pass_attempts_per_game",
+      "home_opponent_rush_attempts_per_game",
+      "home_pass_air_yards_per_attempt",
+      "home_pass_attempts_per_game",
+      "home_pass_completion_percentage",
+      "home_pass_cpoe",
+      "home_pass_defense_yards_per_attempt",
+      "home_pass_defense_yards_per_attempt_strength",
+      "home_pass_defense_yards_per_game",
+      "home_pass_defense_yards_per_game_strength",
+      "home_pass_epa_per_attempt",
+      "home_pass_offense_epa_per_game",
+      "home_pass_offense_epa_per_game_strength",
+      "home_pass_offense_yards_per_attempt",
+      "home_pass_offense_yards_per_attempt_strength",
+      "home_pass_offense_yards_per_game",
+      "home_pass_offense_yards_per_game_strength",
+      "home_pass_yards_after_catch_per_completion",
+      "home_penalties_per_game",
+      "home_penalty_yards_per_game",
+      "home_point_differential_per_game",
+      "home_points_allowed_per_game",
+      "home_points_for_per_game",
+      "home_rush_attempts_per_game",
+      "home_rush_defense_yards_per_attempt",
+      "home_rush_defense_yards_per_attempt_strength",
+      "home_rush_defense_yards_per_game",
+      "home_rush_defense_yards_per_game_strength",
+      "home_rush_epa_per_attempt",
+      "home_rush_offense_epa_per_game",
+      "home_rush_offense_epa_per_game_strength",
+      "home_rush_offense_yards_per_attempt",
+      "home_rush_offense_yards_per_attempt_strength",
+      "home_rush_offense_yards_per_game",
+      "home_rush_offense_yards_per_game_strength",
+      "home_sacks_allowed_per_game",
+      "home_third_down_conversion_rate",
+      "home_turnover_differential_per_game",
+      "neutral_site"
+    ],
+    "seed": 42,
+    "period_count": 22,
+    "metrics": {
+      "logistic": {
+        "games": 285,
+        "accuracy": 0.5824561403508772,
+        "brier": 0.24580194262067737,
+        "log_loss": 0.686163793142276,
+        "ece": 0.06561915719950125,
+        "bins": [
+          {
+            "lower_bound": 0.1,
+            "upper_bound": 0.2,
+            "mean_predicted_probability": 0.1873362298990728,
+            "observed_frequency": 0.0,
+            "count": 1
+          },
+          {
+            "lower_bound": 0.2,
+            "upper_bound": 0.3,
+            "mean_predicted_probability": 0.25375129719977835,
+            "observed_frequency": 0.5833333333333334,
+            "count": 12
+          },
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.3601440676031874,
+            "observed_frequency": 0.47368421052631576,
+            "count": 38
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.44745105102730814,
+            "observed_frequency": 0.46153846153846156,
+            "count": 52
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.5501957985263111,
+            "observed_frequency": 0.547945205479452,
+            "count": 73
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.6433709133098877,
+            "observed_frequency": 0.6885245901639344,
+            "count": 61
+          },
+          {
+            "lower_bound": 0.7,
+            "upper_bound": 0.8,
+            "mean_predicted_probability": 0.7429760576879206,
+            "observed_frequency": 0.5789473684210527,
+            "count": 38
+          },
+          {
+            "lower_bound": 0.8,
+            "upper_bound": 0.9,
+            "mean_predicted_probability": 0.8360310588038727,
+            "observed_frequency": 0.8,
+            "count": 10
+          }
+        ]
+      },
+      "forest": {
+        "games": 285,
+        "accuracy": 0.6175438596491228,
+        "brier": 0.2376456904711706,
+        "log_loss": 0.6682590214700304,
+        "ece": 0.07567044082918908,
+        "bins": [
+          {
+            "lower_bound": 0.2,
+            "upper_bound": 0.3,
+            "mean_predicted_probability": 0.2867739098835504,
+            "observed_frequency": 0.25,
+            "count": 4
+          },
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.35999975755891006,
+            "observed_frequency": 0.5121951219512195,
+            "count": 41
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.4487647678463805,
+            "observed_frequency": 0.40540540540540543,
+            "count": 74
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.5497566348025326,
+            "observed_frequency": 0.6716417910447762,
+            "count": 67
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.6470123929277704,
+            "observed_frequency": 0.6461538461538462,
+            "count": 65
+          },
+          {
+            "lower_bound": 0.7,
+            "upper_bound": 0.8,
+            "mean_predicted_probability": 0.752081200636378,
+            "observed_frequency": 0.6451612903225806,
+            "count": 31
+          },
+          {
+            "lower_bound": 0.8,
+            "upper_bound": 0.9,
+            "mean_predicted_probability": 0.811249669268245,
+            "observed_frequency": 0.6666666666666666,
+            "count": 3
+          }
+        ]
+      },
+      "xgboost": {
+        "games": 285,
+        "accuracy": 0.5824561403508772,
+        "brier": 0.2399604097813968,
+        "log_loss": 0.672892991713991,
+        "ece": 0.02758578093428363,
+        "bins": [
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.3528246898204088,
+            "observed_frequency": 0.40625,
+            "count": 32
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.44894927530221534,
+            "observed_frequency": 0.5070422535211268,
+            "count": 71
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.5480446784446636,
+            "observed_frequency": 0.5625,
+            "count": 96
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.6577439708787887,
+            "observed_frequency": 0.6557377049180327,
+            "count": 61
+          },
+          {
+            "lower_bound": 0.7,
+            "upper_bound": 0.8,
+            "mean_predicted_probability": 0.7407057237625122,
+            "observed_frequency": 0.72,
+            "count": 25
+          }
+        ]
+      }
+    },
+    "selected": "forest"
+  },
+  "NHL-2022": {
+    "start": "2022-07-01T00:00:00+00:00",
+    "end": "2023-07-01T00:00:00+00:00",
+    "version": "team-v1.0",
+    "features": [
+      "away_allowed",
+      "away_scored",
+      "away_win_rate",
+      "home_allowed",
+      "home_scored",
+      "home_win_rate",
+      "neutral_site"
+    ],
+    "seed": 42,
+    "period_count": 178,
+    "metrics": {
+      "logistic": {
+        "games": 1312,
+        "accuracy": 0.5853658536585366,
+        "brier": 0.23967643880118122,
+        "log_loss": 0.6721260721697278,
+        "ece": 0.017196092865814694,
+        "bins": [
+          {
+            "lower_bound": 0.2,
+            "upper_bound": 0.3,
+            "mean_predicted_probability": 0.2846495149197925,
+            "observed_frequency": 0.0,
+            "count": 2
+          },
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.36960453424504003,
+            "observed_frequency": 0.3333333333333333,
+            "count": 99
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.45708449320590844,
+            "observed_frequency": 0.43575418994413406,
+            "count": 358
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.5494161319412382,
+            "observed_frequency": 0.5418894830659536,
+            "count": 561
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.638031868032818,
+            "observed_frequency": 0.6546762589928058,
+            "count": 278
+          },
+          {
+            "lower_bound": 0.7,
+            "upper_bound": 0.8,
+            "mean_predicted_probability": 0.720336668126867,
+            "observed_frequency": 0.8571428571428571,
+            "count": 14
+          }
+        ]
+      },
+      "forest": {
+        "games": 1312,
+        "accuracy": 0.5853658536585366,
+        "brier": 0.2427902236991536,
+        "log_loss": 0.6789008198199629,
+        "ece": 0.02966480207017812,
+        "bins": [
+          {
+            "lower_bound": 0.2,
+            "upper_bound": 0.3,
+            "mean_predicted_probability": 0.2817294885394948,
+            "observed_frequency": 0.3888888888888889,
+            "count": 18
+          },
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.35997572905413444,
+            "observed_frequency": 0.4127906976744186,
+            "count": 172
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.45142233733505305,
+            "observed_frequency": 0.4186851211072664,
+            "count": 289
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.5458536028271794,
+            "observed_frequency": 0.544529262086514,
+            "count": 393
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.6442983823809212,
+            "observed_frequency": 0.6094674556213018,
+            "count": 338
+          },
+          {
+            "lower_bound": 0.7,
+            "upper_bound": 0.8,
+            "mean_predicted_probability": 0.7225285869291668,
+            "observed_frequency": 0.6633663366336634,
+            "count": 101
+          },
+          {
+            "lower_bound": 0.8,
+            "upper_bound": 0.9,
+            "mean_predicted_probability": 0.8225854184133391,
+            "observed_frequency": 1.0,
+            "count": 1
+          }
+        ]
+      },
+      "xgboost": {
+        "games": 1312,
+        "accuracy": 0.5754573170731707,
+        "brier": 0.24138294143514463,
+        "log_loss": 0.6758070647217193,
+        "ece": 0.02503403126284846,
+        "bins": [
+          {
+            "lower_bound": 0.2,
+            "upper_bound": 0.3,
+            "mean_predicted_probability": 0.2859556972980499,
+            "observed_frequency": 0.0,
+            "count": 1
+          },
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.37333932630023603,
+            "observed_frequency": 0.40993788819875776,
+            "count": 161
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.4539184983642328,
+            "observed_frequency": 0.44345238095238093,
+            "count": 336
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.5445731826386049,
+            "observed_frequency": 0.5074626865671642,
+            "count": 402
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.6431897649047326,
+            "observed_frequency": 0.6556122448979592,
+            "count": 392
+          },
+          {
+            "lower_bound": 0.7,
+            "upper_bound": 0.8,
+            "mean_predicted_probability": 0.7180838912725449,
+            "observed_frequency": 0.55,
+            "count": 20
+          }
+        ]
+      }
+    },
+    "selected": "logistic"
+  },
+  "NHL-2023": {
+    "start": "2023-07-01T00:00:00+00:00",
+    "end": "2024-07-01T00:00:00+00:00",
+    "version": "team-v1.0",
+    "features": [
+      "away_allowed",
+      "away_scored",
+      "away_win_rate",
+      "home_allowed",
+      "home_scored",
+      "home_win_rate",
+      "neutral_site"
+    ],
+    "seed": 42,
+    "period_count": 183,
+    "metrics": {
+      "logistic": {
+        "games": 1312,
+        "accuracy": 0.5907012195121951,
+        "brier": 0.23810701726124367,
+        "log_loss": 0.6687372763899758,
+        "ece": 0.0178874994957205,
+        "bins": [
+          {
+            "lower_bound": 0.2,
+            "upper_bound": 0.3,
+            "mean_predicted_probability": 0.2793859962792747,
+            "observed_frequency": 0.23076923076923078,
+            "count": 13
+          },
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.3639548308761807,
+            "observed_frequency": 0.42105263157894735,
+            "count": 114
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.457384877148601,
+            "observed_frequency": 0.4453551912568306,
+            "count": 366
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.5481441174403484,
+            "observed_frequency": 0.563894523326572,
+            "count": 493
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.6417230063023355,
+            "observed_frequency": 0.6496350364963503,
+            "count": 274
+          },
+          {
+            "lower_bound": 0.7,
+            "upper_bound": 0.8,
+            "mean_predicted_probability": 0.7309322943234025,
+            "observed_frequency": 0.7692307692307693,
+            "count": 52
+          }
+        ]
+      },
+      "forest": {
+        "games": 1312,
+        "accuracy": 0.5914634146341463,
+        "brier": 0.23861279585210526,
+        "log_loss": 0.6700676932440898,
+        "ece": 0.017178023127635694,
+        "bins": [
+          {
+            "lower_bound": 0.2,
+            "upper_bound": 0.3,
+            "mean_predicted_probability": 0.28908740762932156,
+            "observed_frequency": 0.42857142857142855,
+            "count": 7
+          },
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.35942666786401045,
+            "observed_frequency": 0.39375,
+            "count": 160
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.4539272700677088,
+            "observed_frequency": 0.45584045584045585,
+            "count": 351
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.5505801299787806,
+            "observed_frequency": 0.5656836461126006,
+            "count": 373
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.6440207927380602,
+            "observed_frequency": 0.6226993865030674,
+            "count": 326
+          },
+          {
+            "lower_bound": 0.7,
+            "upper_bound": 0.8,
+            "mean_predicted_probability": 0.7232804670224654,
+            "observed_frequency": 0.7446808510638298,
+            "count": 94
+          },
+          {
+            "lower_bound": 0.8,
+            "upper_bound": 0.9,
+            "mean_predicted_probability": 0.8018907984599782,
+            "observed_frequency": 0.0,
+            "count": 1
+          }
+        ]
+      },
+      "xgboost": {
+        "games": 1312,
+        "accuracy": 0.586890243902439,
+        "brier": 0.2393152854883095,
+        "log_loss": 0.6714118349541446,
+        "ece": 0.009474625265816354,
+        "bins": [
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.37553485571327855,
+            "observed_frequency": 0.3898305084745763,
+            "count": 118
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.45338699890968,
+            "observed_frequency": 0.45454545454545453,
+            "count": 374
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.5463163289039031,
+            "observed_frequency": 0.558695652173913,
+            "count": 460
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.6438025287219457,
+            "observed_frequency": 0.6514285714285715,
+            "count": 350
+          },
+          {
+            "lower_bound": 0.7,
+            "upper_bound": 0.8,
+            "mean_predicted_probability": 0.7053044736385345,
+            "observed_frequency": 0.9,
+            "count": 10
+          }
+        ]
+      }
+    },
+    "selected": "logistic"
+  },
+  "MLB-2022": {
+    "start": "2022-03-01T00:00:00+00:00",
+    "end": "2023-03-01T00:00:00+00:00",
+    "version": "team-v1.0",
+    "features": [
+      "away_allowed",
+      "away_scored",
+      "away_win_rate",
+      "home_allowed",
+      "home_scored",
+      "home_win_rate",
+      "neutral_site"
+    ],
+    "seed": 42,
+    "period_count": 179,
+    "metrics": {
+      "logistic": {
+        "games": 2406,
+        "accuracy": 0.5669160432252701,
+        "brier": 0.2428030408861581,
+        "log_loss": 0.6786530491659805,
+        "ece": 0.012901566581151106,
+        "bins": [
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.3815608367802479,
+            "observed_frequency": 0.5185185185185185,
+            "count": 27
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.46196986835653375,
+            "observed_frequency": 0.4397677793904209,
+            "count": 689
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.5475440642171223,
+            "observed_frequency": 0.5460883036405887,
+            "count": 1291
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.627798449062163,
+            "observed_frequency": 0.6523929471032746,
+            "count": 397
+          },
+          {
+            "lower_bound": 0.7,
+            "upper_bound": 0.8,
+            "mean_predicted_probability": 0.701334931519141,
+            "observed_frequency": 0.5,
+            "count": 2
+          }
+        ]
+      },
+      "forest": {
+        "games": 2406,
+        "accuracy": 0.5714879467996675,
+        "brier": 0.244376577990244,
+        "log_loss": 0.6819954431137871,
+        "ece": 0.008992838192064928,
+        "bins": [
+          {
+            "lower_bound": 0.2,
+            "upper_bound": 0.3,
+            "mean_predicted_probability": 0.2787780766296937,
+            "observed_frequency": 0.6666666666666666,
+            "count": 3
+          },
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.36743256386986983,
+            "observed_frequency": 0.3700787401574803,
+            "count": 127
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.4582601680100807,
+            "observed_frequency": 0.455988455988456,
+            "count": 693
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.5491563264351822,
+            "observed_frequency": 0.5550049554013875,
+            "count": 1009
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.6383791139074649,
+            "observed_frequency": 0.6259398496240601,
+            "count": 532
+          },
+          {
+            "lower_bound": 0.7,
+            "upper_bound": 0.8,
+            "mean_predicted_probability": 0.7153282589241036,
+            "observed_frequency": 0.5714285714285714,
+            "count": 42
+          }
+        ]
+      },
+      "xgboost": {
+        "games": 2406,
+        "accuracy": 0.5743973399833749,
+        "brier": 0.24398361040617547,
+        "log_loss": 0.6810911636722967,
+        "ece": 0.019538145608339122,
+        "bins": [
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.3755936356912176,
+            "observed_frequency": 0.42168674698795183,
+            "count": 83
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.46039853375982853,
+            "observed_frequency": 0.4357459379615953,
+            "count": 677
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.548779182907248,
+            "observed_frequency": 0.564585115483319,
+            "count": 1169
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.628964586077996,
+            "observed_frequency": 0.6121593291404612,
+            "count": 477
+          }
+        ]
+      }
+    },
+    "selected": "logistic"
+  },
+  "MLB-2023": {
+    "start": "2023-03-01T00:00:00+00:00",
+    "end": "2024-03-01T00:00:00+00:00",
+    "version": "team-v1.0",
+    "features": [
+      "away_allowed",
+      "away_scored",
+      "away_win_rate",
+      "home_allowed",
+      "home_scored",
+      "home_win_rate",
+      "neutral_site"
+    ],
+    "seed": 42,
+    "period_count": 182,
+    "metrics": {
+      "logistic": {
+        "games": 2416,
+        "accuracy": 0.5484271523178808,
+        "brier": 0.24597925267819676,
+        "log_loss": 0.6849897467617095,
+        "ece": 0.014303575520198732,
+        "bins": [
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.37292271700046387,
+            "observed_frequency": 0.3333333333333333,
+            "count": 54
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.4652905836863856,
+            "observed_frequency": 0.464339908952959,
+            "count": 659
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.5469486367264559,
+            "observed_frequency": 0.5324773413897281,
+            "count": 1324
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.6288813890587012,
+            "observed_frequency": 0.6,
+            "count": 365
+          },
+          {
+            "lower_bound": 0.7,
+            "upper_bound": 0.8,
+            "mean_predicted_probability": 0.7077560673433217,
+            "observed_frequency": 0.8571428571428571,
+            "count": 14
+          }
+        ]
+      },
+      "forest": {
+        "games": 2416,
+        "accuracy": 0.554635761589404,
+        "brier": 0.2472445358065415,
+        "log_loss": 0.6877204508313859,
+        "ece": 0.015652342091432347,
+        "bins": [
+          {
+            "lower_bound": 0.2,
+            "upper_bound": 0.3,
+            "mean_predicted_probability": 0.2905716504921682,
+            "observed_frequency": 0.6666666666666666,
+            "count": 3
+          },
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.36803294623590455,
+            "observed_frequency": 0.38392857142857145,
+            "count": 112
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.46252250497484587,
+            "observed_frequency": 0.45641838351822506,
+            "count": 631
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.5500196746686179,
+            "observed_frequency": 0.5449957947855341,
+            "count": 1189
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.6308749615449228,
+            "observed_frequency": 0.5780590717299579,
+            "count": 474
+          },
+          {
+            "lower_bound": 0.7,
+            "upper_bound": 0.8,
+            "mean_predicted_probability": 0.7074803099442083,
+            "observed_frequency": 0.7142857142857143,
+            "count": 7
+          }
+        ]
+      },
+      "xgboost": {
+        "games": 2416,
+        "accuracy": 0.5463576158940397,
+        "brier": 0.24715600838342258,
+        "log_loss": 0.6874593196390795,
+        "ece": 0.013408703581485496,
+        "bins": [
+          {
+            "lower_bound": 0.3,
+            "upper_bound": 0.4,
+            "mean_predicted_probability": 0.37815307886213867,
+            "observed_frequency": 0.35135135135135137,
+            "count": 74
+          },
+          {
+            "lower_bound": 0.4,
+            "upper_bound": 0.5,
+            "mean_predicted_probability": 0.46556366606151567,
+            "observed_frequency": 0.46441947565543074,
+            "count": 534
+          },
+          {
+            "lower_bound": 0.5,
+            "upper_bound": 0.6,
+            "mean_predicted_probability": 0.5483267771279479,
+            "observed_frequency": 0.5371506475800955,
+            "count": 1467
+          },
+          {
+            "lower_bound": 0.6,
+            "upper_bound": 0.7,
+            "mean_predicted_probability": 0.6199581240279234,
+            "observed_frequency": 0.5806451612903226,
+            "count": 341
+          }
+        ]
+      }
+    },
+    "selected": "logistic"
+  }
+}
