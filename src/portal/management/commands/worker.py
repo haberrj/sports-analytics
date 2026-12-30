@@ -16,7 +16,8 @@ class Command(BaseCommand):
 
     def handle(self, once, force, **options):
         while True:
-            close_old_connections()
+            if not once:
+                close_old_connections()
             try:
                 tick(force)
             except Exception as exc:

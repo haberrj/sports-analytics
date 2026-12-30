@@ -10,7 +10,7 @@ class Accounts:
     db_for_write = db_for_read
 
     def allow_relation(self, obj1, obj2, **hints):
-        return self.db_for_read(type(obj1)) == self.db_for_read(type(obj2))
+        return self.db_for_read(obj1) == self.db_for_read(obj2)
 
     def allow_migrate(self, db, app_label, model_name=None, **hints):
         if app_label == "betting" and model_name in {"preferences", "trackedbet"} and settings.ACCOUNT_DB != "default":

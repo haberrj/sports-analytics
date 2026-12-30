@@ -106,7 +106,8 @@ def detail(request, sport, pk):
     from portal.sports import closing
 
     allowed = eligible(request)
-    offers = moneylines(game, forecast, prefs.sportsbook_id) if allowed else []
+    country = request.profile.region if request.profile else signed(request, "sa_safety").get("region")
+    offers = moneylines(game, forecast, prefs.sportsbook_id, country) if allowed else []
     links = external_allowed(request)
     import os
     from urllib.parse import urlsplit
@@ -134,7 +135,7 @@ def detail(request, sport, pk):
             "offers": offers,
             "allowed": allowed,
             "analysis": analysis,
-            "closing": closing(game, forecast) if allowed else [],
+            "closing": closing(game, forecast, country) if allowed else [],
             "failed": FeedStatus.objects.filter(sport=sport, failed=True).exists(),
         },
     )
@@ -153,7 +154,9 @@ def track(request, pk):
         .get(pk=fixture.game_id)
     )
     sport = game.season.league.abbreviation
-    offer = next((o for o in moneylines(game) if o["quote"].pk == pk and o["current"]), None)
+    offer = next(
+        (o for o in moneylines(game, country=request.profile.region) if o["quote"].pk == pk and o["current"]), None
+    )
     if not offer:
         messages.warning(request, "That price is no longer available. Review the latest market before recording.")
         return redirect("game", sport, game.pk)
@@ -175,6 +178,8 @@ def track(request, pk):
 
 @login_required
 def history(request):
+    if not eligible(request):
+        return render(request, "history.html", {"hidden": True})
     records = list(TrackedBet.objects.filter(owner=request.user))
     snapshots = OddsSnapshot.objects.select_related(
         "sportsbook_fixture__game__season__league",

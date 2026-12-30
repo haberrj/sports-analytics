@@ -24,7 +24,7 @@ def outbound(url):
     return None
 
 
-def moneylines(game, forecast=None, favourite=None):
+def moneylines(game, forecast=None, favourite=None, country=None):
     """Collapse each side to its newest quote, retaining the ordered observations."""
     now = timezone.now()
     rows = (
@@ -47,6 +47,8 @@ def moneylines(game, forecast=None, favourite=None):
         quote = history[-1]
         fixture = quote.sportsbook_fixture
         region = fixture.sportsbook_region
+        if country and region.country_code != country:
+            continue
         last_seen = fixture.checked_at or quote.source_changed_at
         current = (
             game.status == Game.Status.SCHEDULED
@@ -54,7 +56,7 @@ def moneylines(game, forecast=None, favourite=None):
             and game.start_time > now
             and (fixture.scheduled_start is None or fixture.scheduled_start == game.start_time)
             and (fixture.active_snapshots is None or quote.pk in fixture.active_snapshots)
-            and last_seen >= now - timedelta(minutes=settings.ODDS_FRESH_MINUTES)
+            and now - timedelta(minutes=settings.ODDS_FRESH_MINUTES) <= last_seen <= now
         )
         if current:
             best[side] = max(best[side], quote.decimal_odds)

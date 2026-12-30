@@ -197,22 +197,22 @@ if PRODUCTION and (not DATA_KEYS or ACCOUNT_DB == "default" or os.getenv("PGSSLM
 PUBLIC_URL = os.getenv("PUBLIC_URL", "http://localhost:8001").rstrip("/")
 LEGAL_READY = os.getenv("LEGAL_READY") == "true"
 REGIONS = os.getenv("APPROVED_REGIONS", "" if PRODUCTION else "DE,CA").split(",")
-FEATURES = json.loads(os.getenv("FEATURES", "{}"))
-FEEDS = json.loads(os.getenv("SPORTS_FEEDS", "[]"))
-BOOKS = json.loads(os.getenv("BOOKMAKERS", "[]"))
+FEATURES = json.loads(os.getenv("FEATURES") or "{}")
+FEEDS = json.loads(os.getenv("SPORTS_FEEDS") or "[]")
+BOOKS = json.loads(os.getenv("BOOKMAKERS") or "[]")
 LEAGUES = [s.strip().upper() for s in os.getenv("ENABLED_LEAGUES", "NFL,MLB,NHL").split(",") if s.strip()]
 if any(s not in PRODUCTION_MODELS for s in LEAGUES):
     raise ImproperlyConfigured("Unsupported league")
-TOURNAMENTS = json.loads(os.getenv("TOURNAMENTS", "{}"))
-LOGOS = json.loads(os.getenv("TEAM_LOGOS", "{}"))
+TOURNAMENTS = json.loads(os.getenv("TOURNAMENTS") or "{}")
+LOGOS = json.loads(os.getenv("TEAM_LOGOS") or "{}")
 SCHEDULE_MINUTES = int(os.getenv("SCHEDULE_MINUTES", "60"))
 ODDS_MINUTES = int(os.getenv("ODDS_MINUTES", "30"))
 ODDS_DAILY_LIMIT = int(os.getenv("ODDS_DAILY_LIMIT", "0"))
 BACKFILL_YEARS = int(os.getenv("BACKFILL_YEARS", "2"))
-LLM_CONFIG = json.loads(os.getenv("CONTEXT_PROVIDER", "{}"))
-AD_CONFIG = json.loads(os.getenv("CONTEXT_AD", "{}"))
-PLANS = json.loads(os.getenv("SUBSCRIPTION_PLANS", "{}"))
-COMPANY = json.loads(os.getenv("OPERATOR", "{}"))
+LLM_CONFIG = json.loads(os.getenv("CONTEXT_PROVIDER") or "{}")
+AD_CONFIG = json.loads(os.getenv("CONTEXT_AD") or "{}")
+PLANS = json.loads(os.getenv("SUBSCRIPTION_PLANS") or "{}")
+COMPANY = json.loads(os.getenv("OPERATOR") or "{}")
 EMAIL_BACKEND = os.getenv(
     "EMAIL_BACKEND",
     "django.core.mail.backends.smtp.EmailBackend" if PRODUCTION else "django.core.mail.backends.locmem.EmailBackend",

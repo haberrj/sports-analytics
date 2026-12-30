@@ -312,7 +312,7 @@ def test_dashboard_detail_and_auth_flow(client):
     detail = reverse("game", args=["NFL", game.pk])
 
     def acknowledge():
-        client.post("/safety/", {"adult": "on", "understand": "on", "region": "DE"})
+        client.post("/safety/", {"adult": "on", "understand": "on", "region": "CA"})
 
     acknowledge()
     empty = client.get(detail)
@@ -361,8 +361,9 @@ def test_dashboard_detail_and_auth_flow(client):
     client.post("/accounts/logout/")
     assert client.get("/bets/").status_code == 302
     client.force_login(get_user_model().objects.create_user("someone"))
-    assert not client.get("/bets/").context["records"]
+    assert client.get("/bets/").context["hidden"]
     acknowledge()
+    assert not client.get("/bets/").context["records"]
     assert b"2.00" in client.get(detail).content
 
 

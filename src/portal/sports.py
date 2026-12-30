@@ -45,7 +45,7 @@ def explore(request, sport):
     rows = Prediction.objects.filter(game__in=games).select_related(
         "game__season", "game__home_team", "game__away_team"
     )
-    if run.isdecimal():
+    if run.isdecimal() and len(run) <= 18:
         rows = rows.filter(backtest=get_object_or_404(runs, pk=run))
     else:
         rows = rows.filter(backtest=None, generated_at__lt=F("game__start_time"))
@@ -114,7 +114,7 @@ def explore(request, sport):
     )
 
 
-def closing(game, forecast):
+def closing(game, forecast, country=None):
     if not game.start_time or game.start_time > timezone.now():
         return []
     snapshots = (
@@ -131,6 +131,8 @@ def closing(game, forecast):
     )
     last = {}
     for quote in snapshots:
+        if country and quote.sportsbook_fixture.sportsbook_region.country_code != country:
+            continue
         p = getattr(forecast, quote.side + "_probability") if forecast else None
         implied = 1 / float(quote.decimal_odds)
         last[quote.sportsbook_fixture_id, quote.side] = {
@@ -226,7 +228,7 @@ def team(request, sport, slug):
                 :8
             ],
             "reports": reports[:20],
-            "players": NFLPlayer.objects.filter(game_stats__team=club).distinct() if sport == "NFL" else [],
+            "players": NFLPlayer.objects.filter(nfl_game_stats__team=club).distinct() if sport == "NFL" else [],
         },
     )
 
@@ -236,7 +238,7 @@ def player(request, sport, pk, source):
     if source == "nfl" and sport == "NFL":
         athlete = get_object_or_404(NFLPlayer, pk=pk)
         stats = (
-            athlete.game_stats.filter(game__status="final")
+            athlete.nfl_game_stats.filter(game__status="final")
             .select_related("game__home_team", "game__away_team")
             .order_by("-game__start_time")
         )
@@ -332,7 +334,7 @@ def standings(request, sport):
     chance = Counter()
     seed = (
         int(request.GET.get("seed", "42"))
-        if request.GET.get("seed", "").isdigit() and len(request.GET["seed"]) <= 8
+        if request.GET.get("seed", "").isdecimal() and len(request.GET["seed"]) <= 8
         else 42
     )
     rng = Random(seed)

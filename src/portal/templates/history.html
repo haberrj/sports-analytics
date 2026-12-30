@@ -3,6 +3,7 @@
 {% block title %}My bets{% endblock %}
 {% block content %}
 <h1>My bets</h1>
+{% if hidden %}<p>Tracking and prices are hidden. <a href="{% url 'safety' %}">Review safety preferences</a> or <a href="{% url 'profile' %}">export your data</a>.</p>{% else %}
 <p>Results use final scores. Ties and cancellations are void. ROI divides profit by stakes on wins and losses only, before fees.</p>
 <div class="pair">
 {% for s in summaries %}
@@ -26,4 +27,4 @@
     </article>
   {% endwith %}{% endif %}
 {% empty %}<p class="empty">No tracked bets yet. <a href="{% url 'home' %}">Browse games</a> to record one from a current market.</p>{% endfor %}
-{% endblock %}
+{% endif %}{% endblock %}

@@ -19,11 +19,9 @@ from betting.services.market_catalog import MarketCatalog
 from betting.services.odds_ingestion import OddsIngestionService
 from betting.services.oddspapi_client import OddsPapiClient
 from games.models import Game
-from ingestion.nfl.service import NFLIngestionService
 from ingestion.results import IngestionResult
 from ingestion.schedules import fetch_schedule, import_schedule
 from portal.models import Budget, Incident, Job, Quarantine
-from predictions.pipeline.engine import MODELS, VERSION, generate
 
 logger = logging.getLogger("portal.jobs")
 
@@ -130,6 +128,8 @@ def load_season(league, year):
     try:
         with transaction.atomic():
             if league == "NFL":
+                from ingestion.nfl.service import NFLIngestionService
+
                 results = NFLIngestionService().ingest_season(year, force=True)
                 if results.get("games") == IngestionResult.UNAVAILABLE:
                     raise Paused("schedule unavailable")
@@ -169,6 +169,8 @@ def schedule(job, league):
 
 
 def forecast(job, league):
+    from predictions.pipeline.engine import MODELS, VERSION, generate
+
     model = settings.PRODUCTION_MODELS[league]
     if model not in MODELS:
         raise Paused("invalid production model")
@@ -326,6 +328,7 @@ def job_limit(provider):
 
 def tick(force=False):
     from portal.context import analyze, ingest, notify
+    from vault.management.commands.private_data import expire
     from vault.services import deliver
 
     for league in settings.LEAGUES:
@@ -353,6 +356,7 @@ def tick(force=False):
         run("context", 10, analyze, force=force)
     run("notifications", 5, notify, force=force)
     run("mail", 1, lambda j: {"sent": deliver()}, force=force)
+    run("retention", 1440, lambda job: expire(), force=force)
     run("monitor", 5, monitor, force=force)
     Job.objects.update_or_create(
         key="heartbeat", defaults={"success": timezone.now(), "due": timezone.now() + timedelta(minutes=2)}
