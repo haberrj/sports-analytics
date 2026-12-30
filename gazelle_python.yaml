@@ -17,6 +17,7 @@ manifest:
     django: django
     dotenv: python_dotenv
     greenlet: greenlet
+    gunicorn: gunicorn
     idna: idna
     iniconfig: iniconfig
     joblib: joblib
@@ -53,8 +54,9 @@ manifest:
     typing_extensions: typing_extensions
     typing_inspection: typing_inspection
     urllib3: urllib3
+    whitenoise: whitenoise
     xgboost: xgboost
     yaml: pyyaml
   pip_repository:
     name: pip
-integrity: be402e0b6bb17ae1f1bde0dbff98dfa3c927acb036cecda961417ae749294c7d
+integrity: 2be7aaba68c38974d561a212ffb129a2009d52cedac2048285259b3ce65f5366
