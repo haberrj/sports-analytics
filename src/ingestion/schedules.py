@@ -7,7 +7,7 @@ import requests
 from django.db import transaction
 
 from games.models import Game, Season
-from teams.models import League, Team, TeamSeason
+from teams.models import Conference, Division, League, Team, TeamSeason
 
 EASTERN = ZoneInfo("America/New_York")
 LEAGUES = {"MLB": "Major League Baseball", "NHL": "National Hockey League"}
@@ -30,11 +30,14 @@ def fetch_schedule(sport, year):
     standings = get(f"{api}/standings/{year}-12-01" if year < datetime.now(EASTERN).year else f"{api}/standings/now")
     clubs = {team["teamAbbrev"]["default"] for team in standings["standings"]}
     return {
+        "groups": {
+            t["teamAbbrev"]["default"]: [t.get("conferenceName"), t.get("divisionName")] for t in standings["standings"]
+        },
         "games": [
             game
             for club in sorted(clubs)
             for game in get(f"{api}/club-schedule-season/{club}/{year}{year + 1}")["games"]
-        ]
+        ],
     }
 
 
@@ -137,6 +140,12 @@ def import_schedule(sport, year, payload):
     season.start_date = min(season.start_date, min(dates))
     season.end_date = max(season.end_date, max(dates))
     season.save()
+    groups = payload.get("groups", {})
+    if sport == "MLB":
+        groups = {
+            t["abbreviation"]: [t.get("league", {}).get("name"), t.get("division", {}).get("name")]
+            for t in payload["teams"]
+        }
     teams = {}
     for key, fields in fixtures.items():
         for side in ("home_team", "away_team"):
@@ -154,6 +163,16 @@ def import_schedule(sport, year, payload):
                     for field, value in identity.items():
                         setattr(team, field, value)
                     team.save(update_fields=list(identity))
+                conf, division = groups.get(abbreviation, (None, None))
+                if conf and division:
+                    confcode = {"American League": "AL", "National League": "NL"}.get(conf, conf[:10].upper())
+                    c, _ = Conference.objects.get_or_create(
+                        league=league, name=conf, defaults={"abbreviation": confcode}
+                    )
+                    d, _ = Division.objects.get_or_create(
+                        conference=c, name=division, defaults={"abbreviation": division.split()[-1].upper()[:10]}
+                    )
+                    identity.update(conference=c, division=d)
                 TeamSeason.objects.update_or_create(team=team, season=season, defaults=identity)
                 teams[team_id] = team
             fields[side] = teams[team_id]
